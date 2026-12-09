@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '../app/context/AuthContext';// Ajuste o caminho se necessário
 
@@ -25,15 +26,29 @@ export default function StoreHeader({ store }) {
                 {/* Topo: identidade + ação */}
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex min-w-0 items-center gap-4">
-                        {/* Monograma com as iniciais da loja */}
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-teal-600 to-cyan-600 text-lg font-bold text-white shadow-md shadow-teal-600/20 sm:h-16 sm:w-16 sm:text-xl">
-                            {(store?.fantasia || 'Loja')
-                                .split(' ')
-                                .filter((w) => w.length > 2)
-                                .slice(0, 2)
-                                .map((w) => w[0].toUpperCase())
-                                .join('') || 'L'}
-                        </div>
+                        {store?.logoStoreUrl ? (
+                            /* Logo da loja */
+                            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-slate-200 sm:h-24 sm:w-24">
+                                <Image
+                                    src={store.logoStoreUrl}
+                                    alt={`Logo ${store?.fantasia || 'da loja'}`}
+                                    fill
+                                    sizes="(min-width: 640px) 96px, 80px"
+                                    className="object-cover"
+                                    priority
+                                />
+                            </div>
+                        ) : (
+                            /* Monograma com as iniciais da loja */
+                            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-teal-600 to-cyan-600 text-2xl font-bold text-white shadow-md shadow-teal-600/20 sm:h-24 sm:w-24 sm:text-3xl">
+                                {(store?.fantasia || 'Loja')
+                                    .split(' ')
+                                    .filter((w) => w.length > 2)
+                                    .slice(0, 2)
+                                    .map((w) => w[0].toUpperCase())
+                                    .join('') || 'L'}
+                            </div>
+                        )}
 
                         <div className="min-w-0 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

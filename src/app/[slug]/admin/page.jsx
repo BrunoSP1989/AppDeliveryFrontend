@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -47,6 +48,16 @@ export default function AdminStorePage() {
     const [creatingMotoboy, setCreatingMotoboy] = useState(false);
     const [reloadMotoboys, setReloadMotoboys] = useState(0);
     const [showMotoboyModal, setShowMotoboyModal] = useState(false);
+    const [logoFile, setLogoFile] = useState(null);
+    const [logoPreview, setLogoPreview] = useState(null);
+    const [uploadingLogo, setUploadingLogo] = useState(false);
+
+    // Libera a URL temporária da prévia da logo
+    useEffect(() => {
+        return () => {
+            if (logoPreview) URL.revokeObjectURL(logoPreview);
+        };
+    }, [logoPreview]);
 
     // Proteção de rota
     useEffect(() => {
@@ -220,6 +231,72 @@ export default function AdminStorePage() {
             toast.error(error.response?.data?.message || "Erro ao alterar a senha.");
         } finally {
             setChangingPassword(false);
+        }
+    }
+
+    // Seleção da logo da loja
+    function handleLogoChange(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const tiposPermitidos = ["image/jpeg", "image/png", "image/webp"];
+        if (!tiposPermitidos.includes(file.type)) {
+            toast.warning("Formato inválido. Envie imagens JPEG, PNG ou WEBP.");
+            e.target.value = "";
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            toast.warning("A logo deve ter no máximo 2 MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setLogoFile(file);
+        setLogoPreview(URL.createObjectURL(file));
+    }
+
+    function clearLogoSelection() {
+        setLogoFile(null);
+        setLogoPreview(null);
+    }
+
+    // Envio da logo: URL assinada -> upload no S3 -> grava o link na loja
+    async function handleUploadLogo(e) {
+        e.preventDefault();
+        if (!logoFile) {
+            toast.warning("Selecione uma imagem primeiro.");
+            return;
+        }
+        if (!user) {
+            toast.error("Sua sessão expirou. Faça login novamente.");
+            return;
+        }
+
+        try {
+            setUploadingLogo(true);
+
+            const { data } = await api.post("/upload/presigned-url-logo", {
+                fileType: logoFile.type,
+            });
+            const { uploadUrl, fileUrl } = data;
+
+            await axios.put(uploadUrl, logoFile, {
+                headers: { "Content-Type": logoFile.type },
+            });
+
+            const response = await api.patch("/store/logo", { logoStoreUrl: fileUrl });
+
+            setStore((prev) => ({
+                ...prev,
+                logoStoreUrl: response.data?.store?.logoStoreUrl ?? fileUrl,
+            }));
+            clearLogoSelection();
+            toast.success("Logo atualizada com sucesso!");
+        } catch (error) {
+            console.error("Erro no upload da logo:", error);
+            toast.error(error.response?.data?.message || "Erro ao enviar a logo. Tente novamente.");
+        } finally {
+            setUploadingLogo(false);
         }
     }
 
@@ -507,6 +584,61 @@ export default function AdminStorePage() {
                                 {updatingStatus && (
                                     <p className="mt-3 text-xs text-slate-500">Atualizando status...</p>
                                 )}
+                            </section>
+
+                            {/* Logo da loja */}
+                            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                                <h2 className="text-lg font-bold text-slate-800">Logo da loja</h2>
+                                <p className="mt-1 text-sm text-slate-500">
+                                    Aparece no topo da página da loja. JPEG, PNG ou WEBP, até 2 MB. Prefira uma imagem quadrada.
+                                </p>
+
+                                <form onSubmit={handleUploadLogo} className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center">
+                                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                                        {logoPreview || store?.logoStoreUrl ? (
+                                            <Image
+                                                src={logoPreview || store.logoStoreUrl}
+                                                alt="Logo da loja"
+                                                fill
+                                                sizes="96px"
+                                                className="object-cover"
+                                                unoptimized={Boolean(logoPreview)}
+                                            />
+                                        ) : (
+                                            <span className="px-2 text-center text-xs text-slate-400">Sem logo</span>
+                                        )}
+                                    </div>
+
+                                    <div className="flex flex-col gap-3">
+                                        <input
+                                            id="logo"
+                                            key={logoFile ? "logo-selecionada" : "logo-vazia"}
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            onChange={handleLogoChange}
+                                            disabled={uploadingLogo}
+                                            className="block w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+                                        />
+                                        <div className="flex gap-2">
+                                            <button
+                                                type="submit"
+                                                disabled={uploadingLogo || !logoFile}
+                                                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                            >
+                                                {uploadingLogo ? "Enviando..." : "Salvar logo"}
+                                            </button>
+                                            {logoFile && !uploadingLogo && (
+                                                <button
+                                                    type="button"
+                                                    onClick={clearLogoSelection}
+                                                    className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </form>
                             </section>
 
                             {/* Alterar senha */}
