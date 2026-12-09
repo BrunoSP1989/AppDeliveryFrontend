@@ -459,6 +459,7 @@ export default function AdminStorePage() {
         <div className="min-h-screen bg-slate-50 lg:flex">
             <AdminSidebar
                 storeName={store?.fantasia || slug}
+                logoUrl={store?.logoStoreUrl}
                 items={menuItems}
                 active={activeSection}
                 onSelect={setActiveSection}

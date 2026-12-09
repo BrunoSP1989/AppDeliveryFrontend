@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "../app/context/AuthContext"; 
 
@@ -21,7 +22,7 @@ function Icon({ name, className = "h-5 w-5" }) {
     );
 }
 
-function SidebarContent({ storeName, items, active, onSelect }) {
+function SidebarContent({ storeName, logoUrl, items, active, onSelect }) {
     const { logout } = useAuth();
     const router = useRouter();
     const params = useParams();
@@ -41,9 +42,21 @@ function SidebarContent({ storeName, items, active, onSelect }) {
         <div className="flex h-full flex-col bg-slate-900 text-slate-300">
             {/* Marca / loja */}
             <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">
-                    {(storeName || "L").charAt(0).toUpperCase()}
-                </div>
+                {logoUrl ? (
+                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white">
+                        <Image
+                            src={logoUrl}
+                            alt={`Logo ${storeName || "da loja"}`}
+                            fill
+                            sizes="40px"
+                            className="object-cover"
+                        />
+                    </div>
+                ) : (
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">
+                        {(storeName || "L").charAt(0).toUpperCase()}
+                    </div>
+                )}
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-white">{storeName}</p>
                     <p className="text-xs text-slate-500">Painel administrativo</p>
@@ -97,7 +110,7 @@ function SidebarContent({ storeName, items, active, onSelect }) {
     );
 }
 
-export default function AdminSidebar({ storeName, items, active, onSelect }) {
+export default function AdminSidebar({ storeName, logoUrl, items, active, onSelect }) {
     const [open, setOpen] = useState(false);
 
     function handleSelect(id) {
@@ -111,6 +124,7 @@ export default function AdminSidebar({ storeName, items, active, onSelect }) {
             <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">
                 <SidebarContent
                     storeName={storeName}
+                    logoUrl={logoUrl}
                     items={items}
                     active={active}
                     onSelect={handleSelect}
@@ -146,6 +160,7 @@ export default function AdminSidebar({ storeName, items, active, onSelect }) {
                         </button>
                         <SidebarContent
                             storeName={storeName}
+                            logoUrl={logoUrl}
                             items={items}
                             active={active}
                             onSelect={handleSelect}
