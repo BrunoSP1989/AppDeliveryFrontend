@@ -54,6 +54,8 @@ export default function AdminStorePage() {
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [selectedFile, setSelectedFile] = useState(null);
     const [uploading, setUploading] = useState(false);
+    const [priceStockForm, setPriceStockForm] = useState({ precoCusto: "", precoVenda: "", estoque: "" });
+    const [savingPriceStock, setSavingPriceStock] = useState(false);
     const [orders, setOrders] = useState([]);
     const [loadingOrders, setLoadingOrders] = useState(false);
     const [ordersPage, setOrdersPage] = useState(1);
@@ -353,11 +355,83 @@ export default function AdminStorePage() {
     function openProductModal(product) {
         setSelectedProduct(product);
         setSelectedFile(null);
+        setPriceStockForm({
+            precoCusto: product.precoCusto ?? "",
+            precoVenda: product.precoVenda ?? "",
+            estoque: product.estoque ?? ""
+        });
     }
 
     function closeProductModal() {
         setSelectedProduct(null);
         setSelectedFile(null);
+        setPriceStockForm({ precoCusto: "", precoVenda: "", estoque: "" });
+    }
+
+    // Aceita vírgula ou ponto como separador decimal
+    function parseDecimal(valor) {
+        if (valor === "" || valor === null || valor === undefined) return NaN;
+        return Number(String(valor).trim().replace(",", "."));
+    }
+
+    async function handleUpdatePriceStock(e) {
+        e.preventDefault();
+        if (!user) {
+            toast.error("Sua sessão expirou. Faça login novamente.");
+            return;
+        }
+
+        const precoCusto = parseDecimal(priceStockForm.precoCusto);
+        const precoVenda = parseDecimal(priceStockForm.precoVenda);
+        const estoque = parseDecimal(priceStockForm.estoque);
+
+        if (isNaN(precoVenda) || precoVenda <= 0) {
+            toast.warning("Informe um preço de venda válido, maior que zero.");
+            return;
+        }
+        if (priceStockForm.precoCusto !== "" && (isNaN(precoCusto) || precoCusto < 0)) {
+            toast.warning("Informe um preço de custo válido.");
+            return;
+        }
+        if (isNaN(estoque) || estoque < 0) {
+            toast.warning("Informe um estoque válido (zero ou mais).");
+            return;
+        }
+
+        const payload = { precoVenda, estoque };
+        if (priceStockForm.precoCusto !== "") payload.precoCusto = precoCusto;
+
+        try {
+            setSavingPriceStock(true);
+            const { data } = await api.patch(`/${selectedProduct._id}/update-stock-price`, payload);
+            const atualizado = data.produto || {};
+
+            setProducts((prev) =>
+                prev.map((p) =>
+                    p._id === selectedProduct._id
+                        ? {
+                            ...p,
+                            precoCusto: atualizado.precoCusto ?? p.precoCusto,
+                            precoVenda: atualizado.precoVenda ?? p.precoVenda,
+                            estoque: atualizado.estoque ?? p.estoque
+                        }
+                        : p
+                )
+            );
+            setSelectedProduct((prev) => prev && {
+                ...prev,
+                precoCusto: atualizado.precoCusto ?? prev.precoCusto,
+                precoVenda: atualizado.precoVenda ?? prev.precoVenda,
+                estoque: atualizado.estoque ?? prev.estoque
+            });
+
+            toast.success("Preço e estoque atualizados com sucesso!");
+        } catch (error) {
+            console.error("Erro ao atualizar preço/estoque:", error);
+            toast.error(error.response?.data?.message || "Erro ao atualizar preço e estoque.");
+        } finally {
+            setSavingPriceStock(false);
+        }
     }
 
     async function handleUploadPhoto(e) {
@@ -577,6 +651,7 @@ export default function AdminStorePage() {
                             setSearchInput={setSearchInput}
                             onAddToCart={openProductModal}
                             buttonLabel="Editar"
+                            showStock
                         />
                     )}
 
@@ -866,9 +941,54 @@ export default function AdminStorePage() {
                                         {selectedProduct.description || "Nenhuma descrição disponível."}
                                     </p>
                                 </div>
-                                <div>
-                                    <p className="text-lg font-semibold text-slate-800">Preço de Venda</p>
-                                    <p className="text-slate-700 text-sm">{selectedProduct.precoVenda}</p>
+                                <div className="border-t border-slate-200 pt-4">
+                                    <h3 className="text-sm font-bold text-slate-800 mb-3">Preço e Estoque</h3>
+                                    <form onSubmit={handleUpdatePriceStock} className="space-y-3">
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <label className="block">
+                                                <span className="text-xs font-semibold text-slate-500">Preço de Custo (R$)</span>
+                                                <input
+                                                    type="text"
+                                                    inputMode="decimal"
+                                                    value={priceStockForm.precoCusto}
+                                                    onChange={(e) => setPriceStockForm((f) => ({ ...f, precoCusto: e.target.value }))}
+                                                    placeholder="0,00"
+                                                    className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                                                />
+                                            </label>
+                                            <label className="block">
+                                                <span className="text-xs font-semibold text-slate-500">Preço de Venda (R$)</span>
+                                                <input
+                                                    type="text"
+                                                    inputMode="decimal"
+                                                    value={priceStockForm.precoVenda}
+                                                    onChange={(e) => setPriceStockForm((f) => ({ ...f, precoVenda: e.target.value }))}
+                                                    placeholder="0,00"
+                                                    className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                                                />
+                                            </label>
+                                        </div>
+                                        <label className="block">
+                                            <span className="text-xs font-semibold text-slate-500">
+                                                Estoque{selectedProduct.unidade ? ` (${selectedProduct.unidade})` : ""}
+                                            </span>
+                                            <input
+                                                type="text"
+                                                inputMode="decimal"
+                                                value={priceStockForm.estoque}
+                                                onChange={(e) => setPriceStockForm((f) => ({ ...f, estoque: e.target.value }))}
+                                                placeholder="0"
+                                                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                                            />
+                                        </label>
+                                        <button
+                                            type="submit"
+                                            disabled={savingPriceStock}
+                                            className="w-full rounded-lg bg-slate-900 py-2 font-medium text-white hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {savingPriceStock ? "Salvando..." : "Salvar Preço e Estoque"}
+                                        </button>
+                                    </form>
                                 </div>
 
                                 <div className="border-t border-slate-200 pt-4 mt-4">

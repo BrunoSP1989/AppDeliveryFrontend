@@ -11,7 +11,8 @@ export default function GridProducts({
     setSearchInput,
     onAddToCart,
     buttonLabel = "Adicionar",
-    addDisabled = false
+    addDisabled = false,
+    showStock = false
 }) {
     return (
         <section className="bg-white border border-slate-200/85 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
@@ -99,6 +100,11 @@ export default function GridProducts({
                                     {product.unidade && (
                                         <span className="text-[11px] text-slate-400 font-medium uppercase">
                                             Un: {product.unidade}
+                                        </span>
+                                    )}
+                                    {showStock && (
+                                        <span className={`text-[11px] font-semibold ${Number(product.estoque) > 0 ? "text-emerald-600" : "text-rose-500"}`}>
+                                            Estoque: {Number(product.estoque ?? 0)}
                                         </span>
                                     )}
                                 </div>
