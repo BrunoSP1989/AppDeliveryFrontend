@@ -12,6 +12,30 @@ import PaymentMethodsReport from "../../../components/PaymentMethodsReport";
 import api from "../../../lib/api";
 import { useAuth } from '../../context/AuthContext';
 
+// Aviso de pedido novo: toast + bipe curto (o navegador pode bloquear o som até haver um clique na página)
+function avisarNovoPedido(quantidade) {
+    toast.info(
+        quantidade === 1 ? "Novo pedido recebido!" : `${quantidade} novos pedidos recebidos!`,
+        { autoClose: 8000 }
+    );
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.value = 0.15;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+        osc.onended = () => ctx.close();
+    } catch {
+        // Som é opcional
+    }
+}
+
 export default function AdminStorePage() {
     const { user, loading } = useAuth();
     const params = useParams();
@@ -116,19 +140,32 @@ export default function AdminStorePage() {
         if (slug) fetchProducts();
     }, [slug, currentPage, searchTerm]);
 
-    // 3º useEffect: Fetch Orders
+    // 3º useEffect: Fetch Orders (e busca de novo a cada 20s para mostrar pedidos novos)
     useEffect(() => {
-        async function fetchOrders() {
+        if (!user) return;
+        let cancelado = false;
+        let ultimoTotal = null;
+
+        async function fetchOrders(silencioso = false) {
             try {
-                setLoadingOrders(true);
+                if (!silencioso) setLoadingOrders(true);
                 const response = await api.get(
                     `get-orders/?page=${ordersPage}&limit=10`
                 );
+                if (cancelado) return;
+
+                const total = response.data.totalDocs || 0;
+                if (ultimoTotal !== null && total > ultimoTotal) {
+                    avisarNovoPedido(total - ultimoTotal);
+                }
+                ultimoTotal = total;
 
                 setOrders(response.data.docs || []);
                 setOrdersTotalPages(response.data.totalPages || 1);
-                setTotalOrders(response.data.totalDocs || 0);
+                setTotalOrders(total);
             } catch (error) {
+                // Falha na atualização em segundo plano não apaga a lista já exibida
+                if (cancelado || silencioso) return;
                 if (error.response?.status !== 404) {
                     toast.error("Erro ao carregar os pedidos.");
                 }
@@ -136,10 +173,16 @@ export default function AdminStorePage() {
                 setOrdersTotalPages(1);
                 setTotalOrders(0);
             } finally {
-                setLoadingOrders(false);
+                if (!cancelado && !silencioso) setLoadingOrders(false);
             }
         }
-        if (user) fetchOrders();
+
+        fetchOrders();
+        const intervalo = setInterval(() => fetchOrders(true), 20000);
+        return () => {
+            cancelado = true;
+            clearInterval(intervalo);
+        };
     }, [user, ordersPage]);
 
     // 4º useEffect: Fetch Motoboys
@@ -394,6 +437,26 @@ export default function AdminStorePage() {
             );
         }
     }
+    async function handleChangeOrderStatus(orderId, status) {
+        if (!user) {
+            toast.error("Sua sessão expirou. Faça login novamente.");
+            return;
+        }
+        if (status === "CANCELADO" && !window.confirm("Cancelar este pedido? Os itens voltam para o estoque.")) {
+            return;
+        }
+
+        try {
+            const { data } = await api.patch(`/orders/${orderId}/status`, { status });
+            setOrders((prev) =>
+                prev.map((o) => (o._id === orderId ? { ...o, status: data.order.status } : o))
+            );
+            toast.success(data.message || "Status do pedido atualizado.");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Erro ao atualizar o status do pedido.");
+        }
+    }
+
     function closeMotoboyModal() {
         setShowMotoboyModal(false);
         setMotoboyForm({ name: "", comission: "" });
@@ -527,6 +590,7 @@ export default function AdminStorePage() {
                             setCurrentPage={setOrdersPage}
                             motoboys={motoboys}
                             onAssignMotoboy={handleAssignMotoboy}
+                            onChangeStatus={handleChangeOrderStatus}
                             store={store}
                         />
                     )}

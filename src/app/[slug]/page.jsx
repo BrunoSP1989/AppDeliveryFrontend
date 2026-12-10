@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import axios from "axios";
+import api from "../../lib/api";
 import { toast } from "react-toastify";
 
 import StoreHeader from "../../components/StoreHeader";
@@ -32,9 +32,7 @@ export default function StorePage() {
                 setLoadingStore(true);
                 setStoreError("");
 
-                const response = await axios.get(
-                    `http://localhost:3000/store/${slug}`
-                );
+                const response = await api.get(`/store/${slug}`);
                 setStore(response.data.store);
             } catch (error) {
                 const errorMsg = "Não foi possível carregar as informações da loja.";
@@ -58,13 +56,13 @@ export default function StorePage() {
             try {
                 setLoadingProducts(true);
 
-                let productsUrl = `http://localhost:3000/${slug}/products?page=${currentPage}&limit=12`;
+                let productsUrl = `/${slug}/products?page=${currentPage}&limit=12`;
 
                 if (searchTerm.trim() !== "") {
                     productsUrl += `&search=${encodeURIComponent(searchTerm.trim())}`;
                 }
 
-                const response = await axios.get(productsUrl);
+                const response = await api.get(productsUrl);
 
                 setProducts(response.data.docs || []);
                 setTotalPages(response.data.totalPages || 1);

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from 'react';
-import axios from 'axios';
+import api from '../lib/api';
 
 export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClearCart, storeId, isStoreOpen }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -59,7 +59,7 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                 PaymentMethod: paymentMethod
             };
 
-            await axios.post(`http://localhost:3000/create-order`, payload);
+            await api.post('/create-order', payload);
 
             setSuccessMsg('Pedido realizado com sucesso!');
             setClient({
