@@ -525,6 +525,7 @@ export default function AdminStorePage() {
             <AdminSidebar
                 storeName={store?.fantasia || slug}
                 logoUrl={store?.logoStoreUrl}
+                isStoreActive={isStoreActive}
                 items={menuItems}
                 active={activeSection}
                 onSelect={setActiveSection}
