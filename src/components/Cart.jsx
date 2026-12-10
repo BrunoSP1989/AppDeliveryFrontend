@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 
-export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClearCart, storeId }) {
+export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClearCart, storeId, isStoreOpen }) {
     const [isOpen, setIsOpen] = useState(false);
     const [step, setStep] = useState('cart');
     const [loading, setLoading] = useState(false);
@@ -86,7 +86,7 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                 dados: error.response?.data,
                 urlChamada: error.config?.url
             });
-            alert('Não foi possível finalizar o pedido. Verifique os dados e tente novamente.');
+            alert(error.response?.data?.message || 'Não foi possível finalizar o pedido. Verifique os dados e tente novamente.');
         } finally {
             setLoading(false);
         }
@@ -348,13 +348,20 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                                 </div>
 
                                 {step === 'cart' ? (
-                                    <button
-                                        onClick={() => setStep('checkout')}
-                                        disabled={cartItems.length === 0}
-                                        className="w-full py-3 bg-emerald-600 text-white font-semibold text-sm rounded-xl hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm flex items-center justify-center gap-2"
-                                    >
-                                        Continuar para Dados
-                                    </button>
+                                    <>
+                                        {!isStoreOpen && (
+                                            <p className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-center text-xs font-medium text-amber-700 ring-1 ring-amber-200">
+                                                A loja está fechada no momento. Volte mais tarde para fazer seu pedido.
+                                            </p>
+                                        )}
+                                        <button
+                                            onClick={() => setStep('checkout')}
+                                            disabled={cartItems.length === 0 || !isStoreOpen}
+                                            className="w-full py-3 bg-emerald-600 text-white font-semibold text-sm rounded-xl hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm flex items-center justify-center gap-2"
+                                        >
+                                            Continuar para Dados
+                                        </button>
+                                    </>
                                 ) : (
                                     <div className="flex gap-2">
                                         <button

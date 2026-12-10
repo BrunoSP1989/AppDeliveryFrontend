@@ -87,6 +87,11 @@ export default function StorePage() {
     }, [slug, currentPage, searchTerm]);
 
     function handleAddToCart(product) {
+        if (!store?.active) {
+            toast.warn("A loja está fechada no momento.");
+            return;
+        }
+
         const productId = product._id;
 
         // Faz a verificação FORA do cálculo de estado
@@ -203,6 +208,8 @@ export default function StorePage() {
                     searchInput={searchInput}
                     setSearchInput={setSearchInput}
                     onAddToCart={handleAddToCart}
+                    addDisabled={!store.active}
+                    buttonLabel={store.active ? "Adicionar" : "Loja fechada"}
                 />
 
                 <Cart
@@ -211,6 +218,7 @@ export default function StorePage() {
                     onRemoveItem={handleRemoveItem}
                     onClearCart={handleClearCart}
                     storeId={store.id}
+                    isStoreOpen={store.active}
                 />
             </div>
         </main>

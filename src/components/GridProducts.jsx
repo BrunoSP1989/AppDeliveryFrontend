@@ -10,7 +10,8 @@ export default function GridProducts({
     searchInput,
     setSearchInput,
     onAddToCart,
-    buttonLabel = "Adicionar"
+    buttonLabel = "Adicionar",
+    addDisabled = false
 }) {
     return (
         <section className="bg-white border border-slate-200/85 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
@@ -103,7 +104,8 @@ export default function GridProducts({
                                 </div>
                                 <button
                                     onClick={() => onAddToCart && onAddToCart(product)}
-                                    className="px-3 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-lg hover:bg-slate-800 transition-colors shadow-2xs"
+                                    disabled={addDisabled}
+                                    className="px-3 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-lg hover:bg-slate-800 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-900"
                                 >
                                     {buttonLabel}
                                 </button>
