@@ -8,6 +8,7 @@ import GridProducts from "../../../components/GridProducts";
 import GridOrders from "../../../components/GridOrders";
 import GridMotoboys from "../../../components/GridMotoboys";
 import AdminSidebar from "../../../components/AdminSidebar";
+import PaymentMethodsReport from "../../../components/PaymentMethodsReport";
 import api from "../../../lib/api";
 import { useAuth } from '../../context/AuthContext';
 
@@ -441,6 +442,7 @@ export default function AdminStorePage() {
         { id: "produtos", label: "Produtos", icon: "produtos", badge: totalProducts },
         { id: "pedidos", label: "Pedidos", icon: "pedidos", badge: totalOrders },
         { id: "motoboys", label: "Motoboys", icon: "motoboys", badge: motoboys.length },
+        { id: "relatorios", label: "Relatórios", icon: "relatorios" },
         { id: "configuracoes", label: "Configurações", icon: "configuracoes" },
     ];
 
@@ -476,6 +478,7 @@ export default function AdminStorePage() {
                                     {activeSection === "produtos" && "Produtos"}
                                     {activeSection === "pedidos" && "Pedidos"}
                                     {activeSection === "motoboys" && "Motoboys"}
+                                    {activeSection === "relatorios" && "Relatórios"}
                                     {activeSection === "configuracoes" && "Configurações"}
                                 </h1>
                                 <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
@@ -483,6 +486,7 @@ export default function AdminStorePage() {
                                         {activeSection === "produtos" && "Gerenciando catálogo da loja"}
                                         {activeSection === "pedidos" && "Acompanhando pedidos da loja"}
                                         {activeSection === "motoboys" && "Gerenciando entregadores cadastrados"}
+                                        {activeSection === "relatorios" && "Acompanhando os resultados da loja"}
                                         {activeSection === "configuracoes" && "Ajustes gerais da loja"}
                                     </span>
                                     <span className="h-1 w-1 rounded-full bg-slate-300"></span>
@@ -534,6 +538,9 @@ export default function AdminStorePage() {
                             onAddMotoboy={() => setShowMotoboyModal(true)}
                         />
                     )}
+
+                    {/* Seção: Relatórios */}
+                    {activeSection === "relatorios" && <PaymentMethodsReport />}
 
                     {/* Seção: Configurações */}
                     {activeSection === "configuracoes" && (
