@@ -4,8 +4,12 @@ export const metadata = {
     "Vitrine online, pedidos, entregadores e relatórios em um só lugar. Para petshops, hortifrútis, materiais de construção, mercados, farmácias e muito mais.",
 };
 
-// Destino dos botões de contato. Troque por um link de WhatsApp (https://wa.me/55...) ou e-mail (mailto:...).
+// Os botões de chamada levam à seção de contato, onde ficam o WhatsApp e o e-mail
 const CONTACT_URL = "#contato";
+const CONTACT_PHONE = "(21) 99937-3558";
+const CONTACT_WHATSAPP_URL =
+  "https://wa.me/5521999373558?text=" + encodeURIComponent("Olá! Quero saber mais sobre o Delivery App para a minha loja.");
+const CONTACT_EMAIL = "suporte@bedsistemas.com.br";
 
 const SEGMENTS = [
   {
@@ -182,7 +186,7 @@ function PhoneMockup() {
 
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-cyan-400/30 via-emerald-300/20 to-transparent blur-2xl" />
+      <div className="absolute -inset-6 rounded-[2.5rem] bg-linear-to-tr from-teal-400/30 via-cyan-300/20 to-transparent blur-2xl" />
       <div className="relative rounded-[2rem] border border-slate-200 bg-white p-4 shadow-2xl">
         <div className="flex items-center justify-between rounded-2xl bg-slate-900 px-4 py-3 text-white">
           <div>
@@ -249,7 +253,7 @@ export default function Home() {
 
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-cyan-50/70 to-white">
+        <section className="relative overflow-hidden bg-linear-to-b from-cyan-50/70 to-white">
           <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-white px-3 py-1 text-xs font-semibold text-cyan-700">
@@ -258,7 +262,7 @@ export default function Home() {
               </span>
               <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
                 Coloque sua loja no delivery,{" "}
-                <span className="bg-gradient-to-r from-cyan-600 to-emerald-500 bg-clip-text text-transparent">
+                <span className="bg-linear-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
                   seja qual for o seu segmento.
                 </span>
               </h1>
@@ -390,18 +394,36 @@ export default function Home() {
 
         {/* Chamada final */}
         <section id="contato" className="scroll-mt-20 px-4 pb-20 sm:px-6">
-          <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-6 py-14 text-center text-white shadow-lg sm:px-12">
+          <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-linear-to-r from-teal-600 via-teal-500 to-cyan-500 px-6 py-14 text-center text-white shadow-lg sm:px-12">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Pronto para receber pedidos online?</h2>
             <p className="mx-auto mt-4 max-w-xl text-cyan-50">
               Fale com a nossa equipe e veja como colocar o seu petshop, hortifrúti, loja de material de construção
               ou qualquer outro comércio no delivery.
             </p>
-            <a
-              href={CONTACT_URL}
-              className="mt-8 inline-block rounded-xl bg-white px-7 py-3 font-semibold text-cyan-700 shadow-sm transition-colors hover:bg-cyan-50"
-            >
-              Falar com a equipe
-            </a>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <a
+                href={CONTACT_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-xl bg-white px-7 py-3 font-semibold text-cyan-700 shadow-sm transition-colors hover:bg-cyan-50"
+              >
+                <Icon className="h-5 w-5">
+                  <path d="M3 21l1.7-5A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4-1L3 21z" />
+                  <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 01-1.8-1.8l.8-1-1-2L9 9.5z" />
+                </Icon>
+                WhatsApp {CONTACT_PHONE}
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="flex items-center gap-2 rounded-xl border border-white/60 px-7 py-3 font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                <Icon className="h-5 w-5">
+                  <path d="M4 6h16v12H4z" />
+                  <path d="M4 7l8 6 8-6" />
+                </Icon>
+                {CONTACT_EMAIL}
+              </a>
+            </div>
           </div>
         </section>
       </main>
@@ -409,6 +431,14 @@ export default function Home() {
       <footer className="border-t border-slate-200 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-slate-500 sm:flex-row sm:px-6">
           <span className="font-semibold text-slate-700">Delivery App</span>
+          <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
+            <a href={CONTACT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-slate-800">
+              {CONTACT_PHONE}
+            </a>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-slate-800">
+              {CONTACT_EMAIL}
+            </a>
+          </div>
           <span>© {new Date().getFullYear()} Delivery App. Todos os direitos reservados.</span>
         </div>
       </footer>
