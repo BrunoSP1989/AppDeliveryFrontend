@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import api from "../lib/api";
+import { RevenueShareBar, DailyPaymentsChart, methodInfo } from "./PaymentMethodsCharts";
 
 const PAYMENT_LABELS = {
     DINHEIRO: "Dinheiro",
@@ -129,7 +130,33 @@ export default function PaymentMethodsReport() {
                     Nenhum pedido encontrado no período selecionado.
                 </p>
             ) : (
-                <ul className={`space-y-4 transition-opacity ${loading ? "opacity-50" : ""}`}>
+                <div className={`space-y-8 transition-opacity ${loading ? "opacity-50" : ""}`}>
+                {/* Gráfico: participação de cada forma no faturamento */}
+                <div className="space-y-3">
+                    <div>
+                        <h3 className="text-sm font-semibold text-slate-800">Participação no faturamento</h3>
+                        <p className="text-xs text-slate-500">Parte do valor vendido em cada forma de pagamento.</p>
+                    </div>
+                    <RevenueShareBar metodos={metodos} />
+                </div>
+
+                {/* Gráfico: evolução no período */}
+                <div className="space-y-3">
+                    <div>
+                        <h3 className="text-sm font-semibold text-slate-800">Pedidos por dia e forma de pagamento</h3>
+                        <p className="text-xs text-slate-500">Passe o mouse sobre uma coluna para ver os valores.</p>
+                    </div>
+                    <DailyPaymentsChart
+                        porDia={report?.porDia || []}
+                        startDate={applied.startDate}
+                        endDate={applied.endDate}
+                    />
+                </div>
+
+                {/* Ranking por número de pedidos (também serve de tabela com os valores) */}
+                <div className="space-y-3">
+                    <h3 className="text-sm font-semibold text-slate-800">Ranking por número de pedidos</h3>
+                <ul className="space-y-4">
                     {metodos.map((m, index) => {
                         const percent = totalPedidos ? (m.pedidos / totalPedidos) * 100 : 0;
                         const label = PAYMENT_LABELS[m.metodo] || m.metodo;
@@ -141,6 +168,10 @@ export default function PaymentMethodsReport() {
                                 <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
                                     <span className="font-medium text-slate-800">
                                         <span className="mr-2 text-xs text-slate-400">{index + 1}º</span>
+                                        <span
+                                            className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] align-middle"
+                                            style={{ backgroundColor: methodInfo(m.metodo).color }}
+                                        />
                                         {label}
                                     </span>
                                     <span className="shrink-0 text-slate-600">
@@ -159,6 +190,8 @@ export default function PaymentMethodsReport() {
                         );
                     })}
                 </ul>
+                </div>
+                </div>
             )}
         </section>
     );
