@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PrintOrderButton from "./PrintOrderButton";
+import { orderDate, orderLabel } from "./OrderReceipt";
 
 // Cores dinâmicas por status (fácil identificação visual na correria da operação)
 const STATUS_MAP = {
@@ -133,7 +134,8 @@ export default function GridOrders({
                 /* Grid de Cards */
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     {orders.map((order) => {
-                        const shortId = String(order._id || "").slice(-6).toUpperCase();
+                        const shortId = orderLabel(order);
+                        const createdAt = orderDate(order);
                         const c = order.client || {};
                         const cidadeFormatada = c.cidade
                             ? c.estado
@@ -263,7 +265,33 @@ export default function GridOrders({
                                                 Sem itens registrados.
                                             </p>
                                         )}
+
+                                        {(order.taxaEntrega > 0 || order.trocoPara != null) && (
+                                            <div className="border-t border-slate-200/80 pt-1.5 space-y-1 text-xs text-slate-500">
+                                                {order.taxaEntrega > 0 && (
+                                                    <div className="flex justify-between">
+                                                        <span>Taxa de entrega</span>
+                                                        <span>{formatMoney(order.taxaEntrega)}</span>
+                                                    </div>
+                                                )}
+                                                {order.trocoPara != null && (
+                                                    <div className="flex justify-between font-semibold text-amber-700">
+                                                        <span>Troco para {formatMoney(order.trocoPara)}</span>
+                                                        <span>
+                                                            levar {formatMoney(Math.round((order.trocoPara - order.total) * 100) / 100)}
+                                                        </span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
+
+                                    {/* Observação do cliente */}
+                                    {order.observacao && (
+                                        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                                            <span className="font-bold">Obs.:</span> {order.observacao}
+                                        </div>
+                                    )}
 
                                     {/* Seleção de Entregador */}
                                     <div className="space-y-1.5">
@@ -361,14 +389,13 @@ export default function GridOrders({
                                                 {formatMoney(order.total)}
                                             </span>
                                             <span className="text-[11px] text-slate-400 font-medium">
-                                                {order.createdAt
-                                                    ? new Date(order.createdAt).toLocaleTimeString(
-                                                        "pt-BR",
-                                                        {
-                                                            hour: "2-digit",
-                                                            minute: "2-digit",
-                                                        }
-                                                    )
+                                                {createdAt
+                                                    ? createdAt.toLocaleString("pt-BR", {
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                        hour: "2-digit",
+                                                        minute: "2-digit",
+                                                    })
                                                     : "-"}
                                             </span>
                                         </div>

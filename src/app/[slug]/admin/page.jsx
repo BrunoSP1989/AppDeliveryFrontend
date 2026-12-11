@@ -36,6 +36,23 @@ function avisarNovoPedido(quantidade) {
     }
 }
 
+// Mostra "5511999999999" como "(11) 99999-9999" no formulário
+function formatarWhatsapp(digitos) {
+    const d = String(digitos || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+    if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return d;
+}
+
+// Valores iniciais do formulário de entrega a partir dos dados da loja
+function formFromStore(store) {
+    const taxa = Number(store?.taxaEntrega) || 0;
+    return {
+        taxaEntrega: taxa > 0 ? taxa.toFixed(2).replace(".", ",") : "",
+        whatsapp: formatarWhatsapp(store?.whatsapp),
+    };
+}
+
 export default function AdminStorePage() {
     const { user, loading } = useAuth();
     const params = useParams();
@@ -78,6 +95,8 @@ export default function AdminStorePage() {
     const [logoFile, setLogoFile] = useState(null);
     const [logoPreview, setLogoPreview] = useState(null);
     const [uploadingLogo, setUploadingLogo] = useState(false);
+    const [deliveryForm, setDeliveryForm] = useState({ taxaEntrega: "", whatsapp: "" });
+    const [savingDelivery, setSavingDelivery] = useState(false);
 
     // Libera a URL temporária da prévia da logo
     useEffect(() => {
@@ -108,6 +127,7 @@ export default function AdminStorePage() {
                 setLoadingStore(true);
                 const response = await api.get(`store/${slug}`);
                 setStore(response.data.store);
+                setDeliveryForm(formFromStore(response.data.store));
             } catch (error) {
                 toast.error("Não foi possível carregar as informações da loja.");
             } finally {
@@ -277,6 +297,51 @@ export default function AdminStorePage() {
             toast.error(error.response?.data?.message || "Erro ao alterar a senha.");
         } finally {
             setChangingPassword(false);
+        }
+    }
+
+    // Taxa de entrega e WhatsApp: salva só o que mudou
+    async function handleSaveDelivery(e) {
+        e.preventDefault();
+        if (!user) {
+            toast.error("Sua sessão expirou. Faça login novamente.");
+            return;
+        }
+
+        const textoTaxa = String(deliveryForm.taxaEntrega).trim().replace(",", ".");
+        const taxa = textoTaxa === "" ? 0 : Number(textoTaxa);
+        if (!Number.isFinite(taxa) || taxa < 0) {
+            toast.warning("Informe uma taxa de entrega válida (0 para entrega grátis).");
+            return;
+        }
+        const whatsapp = deliveryForm.whatsapp.trim();
+
+        const taxaMudou = Math.round(taxa * 100) !== Math.round((Number(store?.taxaEntrega) || 0) * 100);
+        const whatsappMudou = whatsapp.replace(/\D/g, "") !== formFromStore(store).whatsapp.replace(/\D/g, "");
+        if (!taxaMudou && !whatsappMudou) {
+            toast.info("Nada foi alterado.");
+            return;
+        }
+
+        try {
+            setSavingDelivery(true);
+            const atualizado = {};
+            if (taxaMudou) {
+                const { data } = await api.patch("/store/delivery-fee", { taxaEntrega: taxa });
+                atualizado.taxaEntrega = data?.store?.taxaEntrega ?? taxa;
+            }
+            if (whatsappMudou) {
+                const { data } = await api.patch("/store/whatsapp", { whatsapp });
+                atualizado.whatsapp = data?.store?.whatsapp ?? null;
+            }
+            const novaLoja = { ...store, ...atualizado };
+            setStore(novaLoja);
+            setDeliveryForm(formFromStore(novaLoja));
+            toast.success("Configurações de entrega salvas!");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Erro ao salvar as configurações de entrega.");
+        } finally {
+            setSavingDelivery(false);
         }
     }
 
@@ -578,7 +643,7 @@ export default function AdminStorePage() {
     const menuItems = [
         { id: "produtos", label: "Produtos", icon: "produtos", badge: totalProducts },
         { id: "pedidos", label: "Pedidos", icon: "pedidos", badge: totalOrders },
-        { id: "motoboys", label: "Motoboys", icon: "motoboys", badge: motoboys.length },
+        { id: "motoboys", label: "Entregadores", icon: "motoboys", badge: motoboys.length },
         { id: "relatorios", label: "Relatórios", icon: "relatorios" },
         { id: "configuracoes", label: "Configurações", icon: "configuracoes" },
     ];
@@ -615,7 +680,7 @@ export default function AdminStorePage() {
                                 <h1 className="text-2xl font-bold tracking-tight text-slate-800">
                                     {activeSection === "produtos" && "Produtos"}
                                     {activeSection === "pedidos" && "Pedidos"}
-                                    {activeSection === "motoboys" && "Motoboys"}
+                                    {activeSection === "motoboys" && "Entregadores"}
                                     {activeSection === "relatorios" && "Relatórios"}
                                     {activeSection === "configuracoes" && "Configurações"}
                                 </h1>
@@ -732,6 +797,52 @@ export default function AdminStorePage() {
                                 {updatingStatus && (
                                     <p className="mt-3 text-xs text-slate-500">Atualizando status...</p>
                                 )}
+                            </section>
+
+                            {/* Entrega e contato */}
+                            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                                <h2 className="text-lg font-bold text-slate-800">Entrega e contato</h2>
+                                <p className="mt-1 text-sm text-slate-500">
+                                    A taxa é somada ao total de cada pedido. O WhatsApp aparece para o cliente depois que ele finaliza o pedido.
+                                </p>
+
+                                <form onSubmit={handleSaveDelivery} className="mt-5 max-w-md space-y-4">
+                                    <div>
+                                        <label htmlFor="taxaEntrega" className="block text-sm font-medium text-slate-700">
+                                            Taxa de entrega (R$)
+                                        </label>
+                                        <input
+                                            id="taxaEntrega"
+                                            type="text"
+                                            inputMode="decimal"
+                                            value={deliveryForm.taxaEntrega}
+                                            onChange={(e) => setDeliveryForm((prev) => ({ ...prev, taxaEntrega: e.target.value }))}
+                                            placeholder="0,00 (entrega grátis)"
+                                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="whatsapp" className="block text-sm font-medium text-slate-700">
+                                            WhatsApp da loja
+                                        </label>
+                                        <input
+                                            id="whatsapp"
+                                            type="tel"
+                                            value={deliveryForm.whatsapp}
+                                            onChange={(e) => setDeliveryForm((prev) => ({ ...prev, whatsapp: e.target.value }))}
+                                            placeholder="(11) 99999-9999"
+                                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
+                                        />
+                                        <p className="mt-1 text-xs text-slate-400">Com DDD. Deixe em branco para não mostrar o botão.</p>
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        disabled={savingDelivery}
+                                        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {savingDelivery ? "Salvando..." : "Salvar"}
+                                    </button>
+                                </form>
                             </section>
 
                             {/* Logo da loja */}

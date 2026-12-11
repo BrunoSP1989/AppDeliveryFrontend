@@ -2,12 +2,60 @@
 import { useState } from 'react';
 import api from '../lib/api';
 
-export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClearCart, storeId, isStoreOpen }) {
+const LIMITE_OBSERVACAO = 300;
+
+const PAYMENT_LABELS = {
+    DINHEIRO: 'Dinheiro',
+    CARTAO_CREDITO: 'Cartão de Crédito',
+    CARTAO_DEBITO: 'Cartão de Débito',
+    TICKET: 'Ticket',
+    PIX: 'PIX'
+};
+
+const formatBRL = (valor) =>
+    (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+// Aceita "50", "50,00" ou "50.00"
+const parseValor = (texto) => {
+    const limpo = String(texto || '').trim().replace(/\s/g, '').replace('R$', '');
+    if (!limpo) return null;
+    // Vírgula é o separador decimal; "1.000" sem vírgula é milhar
+    const normalizado = limpo.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(limpo)
+        ? limpo.replace(/\./g, '').replace(',', '.')
+        : limpo;
+    const numero = Number(normalizado);
+    return Number.isFinite(numero) ? numero : NaN;
+};
+
+function linkWhatsapp(numero, pedido) {
+    if (!numero || !pedido) return null;
+    const texto = [
+        `Olá! Acabei de fazer o pedido #${pedido.numeroPedido ?? ''} pelo site.`,
+        `Nome: ${pedido.clienteNome || ''}`,
+        `Total: ${formatBRL(pedido.total)} (${PAYMENT_LABELS[pedido.PaymentMethod] || pedido.PaymentMethod})`
+    ].join('\n');
+    return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}
+
+export default function Cart({
+    cartItems,
+    onUpdateQuantity,
+    onRemoveItem,
+    onClearCart,
+    storeId,
+    isStoreOpen,
+    storeName,
+    deliveryFee = 0,
+    storeWhatsapp
+}) {
     const [isOpen, setIsOpen] = useState(false);
     const [step, setStep] = useState('cart');
     const [loading, setLoading] = useState(false);
-    const [successMsg, setSuccessMsg] = useState('');
+    // Resumo do pedido confirmado pela API; enquanto existir, o modal mostra a tela de confirmação
+    const [confirmedOrder, setConfirmedOrder] = useState(null);
     const [paymentMethod, setPaymentMethod] = useState('DINHEIRO');
+    const [trocoPara, setTrocoPara] = useState('');
+    const [observacao, setObservacao] = useState('');
     const [client, setClient] = useState({
         nome: '',
         telefone: '',
@@ -26,6 +74,16 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
     }, 0);
 
     const totalItems = cartItems.reduce((acc, item) => acc + (item.quantity || 1), 0);
+    const taxaEntrega = cartItems.length > 0 ? Number(deliveryFee) || 0 : 0;
+    const orderTotal = Math.round((cartTotal + taxaEntrega) * 100) / 100;
+
+    const closeModal = () => {
+        setIsOpen(false);
+        if (confirmedOrder) {
+            setConfirmedOrder(null);
+            setStep('cart');
+        }
+    };
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -35,6 +93,19 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
     const handleCheckoutSubmit = async (e) => {
         e.preventDefault();
         if (cartItems.length === 0) return;
+
+        let trocoValor = null;
+        if (paymentMethod === 'DINHEIRO') {
+            trocoValor = parseValor(trocoPara);
+            if (Number.isNaN(trocoValor) || (trocoValor !== null && trocoValor <= 0)) {
+                alert('Informe um valor de troco válido, ou deixe em branco se não precisar de troco.');
+                return;
+            }
+            if (trocoValor !== null && trocoValor < orderTotal) {
+                alert(`O valor para troco deve ser maior ou igual ao total do pedido (${formatBRL(orderTotal)}).`);
+                return;
+            }
+        }
 
         try {
             setLoading(true);
@@ -56,12 +127,16 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                 storeId: storeId,
                 items: orderItems,
                 client: client,
-                PaymentMethod: paymentMethod
+                PaymentMethod: paymentMethod,
+                trocoPara: trocoValor,
+                observacao: observacao.trim()
             };
 
-            await api.post('/create-order', payload);
+            const { data } = await api.post('/create-order', payload);
 
-            setSuccessMsg('Pedido realizado com sucesso!');
+            setConfirmedOrder({ ...data, clienteNome: client.nome });
+            setTrocoPara('');
+            setObservacao('');
             setClient({
                 nome: '',
                 telefone: '',
@@ -73,14 +148,9 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                 cep: ''
             });
             onClearCart();
-            setTimeout(() => {
-                setSuccessMsg('');
-                setStep('cart');
-                setIsOpen(false);
-            }, 3000);
 
         } catch (error) {
-            console.error('Erro detalhado ao criar pedido (404):', {
+            console.error('Erro ao criar pedido:', {
                 mensagem: error.message,
                 status: error.response?.status,
                 dados: error.response?.data,
@@ -96,7 +166,7 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
         <>
             {/* Botão Flutuante do Carrinho */}
             <button
-                onClick={() => { setIsOpen(true); setStep('cart'); }}
+                onClick={() => { setIsOpen(true); setStep('cart'); setConfirmedOrder(null); }}
                 className="fixed bottom-6 right-6 z-50 bg-cyan-600 text-white p-4 rounded-full shadow-lg hover:bg-cyan-700 transition-all flex items-center justify-center group"
                 aria-label="Abrir Carrinho"
             >
@@ -119,16 +189,17 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                                 <div className="flex items-center gap-2">
                                     <h2 className="text-lg font-bold text-slate-900">
-                                        {step === 'cart' ? 'Seu Carrinho' : 'Finalizar Pedido'}
+                                        {confirmedOrder ? 'Pedido enviado' : step === 'cart' ? 'Seu Carrinho' : 'Finalizar Pedido'}
                                     </h2>
-                                    {step === 'cart' && (
+                                    {step === 'cart' && !confirmedOrder && (
                                         <span className="bg-cyan-50 text-cyan-700 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-cyan-100">
                                             {totalItems} {totalItems === 1 ? 'item' : 'itens'}
                                         </span>
                                     )}
                                 </div>
                                 <button
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={closeModal}
+                                    aria-label="Fechar"
                                     className="p-2 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
                                 >
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,14 +208,88 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                                 </button>
                             </div>
 
-                            {successMsg && (
-                                <div className="mt-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium rounded-xl text-center">
-                                    {successMsg}
+                            {/* Confirmação do pedido: fica aberta até o cliente fechar */}
+                            {confirmedOrder && (
+                                <div className="py-5 space-y-4">
+                                    <div className="text-center space-y-2">
+                                        <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                                            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                        <p className="text-sm font-medium text-slate-500">
+                                            {storeName ? `${storeName} recebeu seu pedido` : 'A loja recebeu seu pedido'}
+                                        </p>
+                                        {confirmedOrder.numeroPedido != null && (
+                                            <p className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                                                Pedido #{confirmedOrder.numeroPedido}
+                                            </p>
+                                        )}
+                                        <p className="text-xs text-slate-500">
+                                            Guarde este número para falar com a loja sobre o seu pedido.
+                                        </p>
+                                    </div>
+
+                                    <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-1.5 text-xs">
+                                        {(confirmedOrder.items || []).map((item) => (
+                                            <div key={item.idProduto} className="flex justify-between gap-2 text-slate-700">
+                                                <span className="truncate">{item.quantidade}x {item.descricao}</span>
+                                                <span className="shrink-0">{formatBRL(item.precoVenda * item.quantidade)}</span>
+                                            </div>
+                                        ))}
+                                        <div className="border-t border-slate-200 pt-1.5 mt-1.5 flex justify-between text-slate-500">
+                                            <span>Subtotal</span>
+                                            <span>{formatBRL(confirmedOrder.subtotal)}</span>
+                                        </div>
+                                        <div className="flex justify-between text-slate-500">
+                                            <span>Taxa de entrega</span>
+                                            <span>{confirmedOrder.taxaEntrega > 0 ? formatBRL(confirmedOrder.taxaEntrega) : 'Grátis'}</span>
+                                        </div>
+                                        <div className="flex justify-between text-sm font-bold text-slate-900">
+                                            <span>Total</span>
+                                            <span>{formatBRL(confirmedOrder.total)}</span>
+                                        </div>
+                                        <div className="flex justify-between text-slate-600 pt-1">
+                                            <span>Pagamento na entrega</span>
+                                            <span className="font-semibold">{PAYMENT_LABELS[confirmedOrder.PaymentMethod] || confirmedOrder.PaymentMethod}</span>
+                                        </div>
+                                        {confirmedOrder.trocoPara != null && (
+                                            <div className="flex justify-between text-slate-600">
+                                                <span>Troco para {formatBRL(confirmedOrder.trocoPara)}</span>
+                                                <span className="font-semibold">{formatBRL(confirmedOrder.trocoPara - confirmedOrder.total)}</span>
+                                            </div>
+                                        )}
+                                        {confirmedOrder.observacao && (
+                                            <p className="text-slate-600 pt-1">
+                                                <span className="font-semibold">Observação:</span> {confirmedOrder.observacao}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        {storeWhatsapp && (
+                                            <a
+                                                href={linkWhatsapp(storeWhatsapp, confirmedOrder)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="w-full py-3 bg-emerald-600 text-white font-semibold text-sm rounded-xl hover:bg-emerald-700 transition-all shadow-sm flex items-center justify-center gap-2"
+                                            >
+                                                Falar com a loja no WhatsApp
+                                            </a>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={closeModal}
+                                            className="w-full py-2.5 bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-200 transition-colors"
+                                        >
+                                            Fechar
+                                        </button>
+                                    </div>
                                 </div>
                             )}
 
                             {/* Passo 1: Lista do Carrinho */}
-                            {step === 'cart' && !successMsg && (
+                            {step === 'cart' && !confirmedOrder && (
                                 <div className="py-4 space-y-4 max-h-[50vh] overflow-y-auto">
                                     {cartItems.length === 0 ? (
                                         <div className="py-12 text-center text-slate-400 space-y-3">
@@ -210,7 +355,7 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                             )}
 
                             {/* Passo 2: Formulário do Cliente */}
-                            {step === 'checkout' && !successMsg && (
+                            {step === 'checkout' && !confirmedOrder && (
                                 <form onSubmit={handleCheckoutSubmit} id="checkout-form" className="py-4 space-y-3">
                                     <div>
                                         <label className="block text-xs font-semibold text-slate-600 mb-1">Nome Completo</label>
@@ -333,17 +478,61 @@ export default function Cart({ cartItems, onUpdateQuantity, onRemoveItem, onClea
                                             <option value="PIX">PIX</option>
                                         </select>
                                     </div>
+
+                                    {paymentMethod === 'DINHEIRO' && (
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-600 mb-1">
+                                                Troco para quanto? <span className="font-normal text-slate-400">(deixe em branco se não precisar)</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                inputMode="decimal"
+                                                name="trocoPara"
+                                                value={trocoPara}
+                                                onChange={(e) => setTrocoPara(e.target.value)}
+                                                placeholder={`Ex.: ${formatBRL(Math.ceil(orderTotal / 10) * 10 || 50)}`}
+                                                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                            />
+                                        </div>
+                                    )}
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-600 mb-1">
+                                            Observação <span className="font-normal text-slate-400">(opcional)</span>
+                                        </label>
+                                        <textarea
+                                            name="observacao"
+                                            rows={2}
+                                            maxLength={LIMITE_OBSERVACAO}
+                                            value={observacao}
+                                            onChange={(e) => setObservacao(e.target.value)}
+                                            placeholder="Ex.: sem cebola, portão azul, ponto de referência..."
+                                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none resize-none"
+                                        />
+                                    </div>
                                 </form>
                             )}
                         </div>
 
                         {/* Rodapé / Botões */}
-                        {!successMsg && (
+                        {!confirmedOrder && (
                             <div className="pt-4 mt-auto border-t border-slate-100 space-y-3 shrink-0">
+                                {cartItems.length > 0 && (
+                                    <div className="space-y-1 text-xs text-slate-500">
+                                        <div className="flex items-center justify-between">
+                                            <span>Subtotal</span>
+                                            <span>{formatBRL(cartTotal)}</span>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <span>Taxa de entrega</span>
+                                            <span>{taxaEntrega > 0 ? formatBRL(taxaEntrega) : 'Grátis'}</span>
+                                        </div>
+                                    </div>
+                                )}
                                 <div className="flex items-center justify-between">
                                     <span className="text-sm font-medium text-slate-500">Total:</span>
                                     <span className="text-lg font-extrabold text-slate-900">
-                                        R$ {cartTotal.toFixed(2)}
+                                        {formatBRL(orderTotal)}
                                     </span>
                                 </div>
 

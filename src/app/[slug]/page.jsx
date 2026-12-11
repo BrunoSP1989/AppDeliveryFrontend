@@ -217,6 +217,9 @@ export default function StorePage() {
                     onClearCart={handleClearCart}
                     storeId={store.id}
                     isStoreOpen={store.active}
+                    storeName={store.fantasia}
+                    deliveryFee={Number(store.taxaEntrega) || 0}
+                    storeWhatsapp={store.whatsapp}
                 />
             </div>
         </main>

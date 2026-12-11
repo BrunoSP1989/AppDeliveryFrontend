@@ -11,7 +11,7 @@ export default function GridMotoboys({ motoboys, loading, onAddMotoboy }) {
                 onClick={onAddMotoboy}
                 className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
             >
-                + Novo motoboy
+                + Novo entregador
             </button>
         </div>
     );
@@ -29,7 +29,7 @@ export default function GridMotoboys({ motoboys, loading, onAddMotoboy }) {
             <div className="space-y-4">
                 {header}
                 <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-                    <p className="text-slate-500">Nenhum motoboy cadastrado ou encontrado para esta loja.</p>
+                    <p className="text-slate-500">Nenhum entregador cadastrado ou encontrado para esta loja.</p>
                 </div>
             </div>
         );

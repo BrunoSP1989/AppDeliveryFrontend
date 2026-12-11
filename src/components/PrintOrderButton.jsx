@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import OrderReceipt, { RECEIPT_CSS, PAPER_WIDTH_MM, CONTENT_WIDTH_MM } from "./OrderReceipt";
+import OrderReceipt, { RECEIPT_CSS, PAPER_WIDTH_MM, CONTENT_WIDTH_MM, orderLabel } from "./OrderReceipt";
 
 export default function PrintOrderButton({ order, motoboys = [], store }) {
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(null); // "print" | "pdf" | null
     const receiptRef = useRef(null);
 
-    const shortId = String(order?._id || "").slice(-6).toUpperCase();
+    const shortId = order ? orderLabel(order) : "";
 
     // Fecha com ESC
     useEffect(() => {

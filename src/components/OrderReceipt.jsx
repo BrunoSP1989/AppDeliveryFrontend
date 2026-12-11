@@ -12,12 +12,18 @@ const PAYMENT_LABELS = {
 };
 
 // Data do pedido: usa createdAt; se não existir, extrai do ObjectId do Mongo
-const orderDate = (order) => {
+export const orderDate = (order) => {
   if (order.createdAt) return new Date(order.createdAt);
   const id = String(order._id || "");
   if (/^[a-f0-9]{24}$/i.test(id)) return new Date(parseInt(id.slice(0, 8), 16) * 1000);
   return null;
 };
+
+// Número do pedido: o sequencial da loja; pedidos antigos, sem número, usam o fim do _id
+export const orderLabel = (order) =>
+  order.numeroPedido != null
+    ? String(order.numeroPedido)
+    : String(order._id || "").slice(-6).toUpperCase();
 
 export const PAPER_WIDTH_MM = 80;
 export const CONTENT_WIDTH_MM = 72;
@@ -173,7 +179,7 @@ export default function OrderReceipt({ order, motoboys = [], store = {} }) {
   const s = store || {};
   const items = order.items || [];
 
-  const shortId = String(order._id || "").slice(-6).toUpperCase();
+  const shortId = orderLabel(order);
   const date = orderDate(order);
 
   const assignedId = order.motoboyId?._id || order.motoboyId || "";
@@ -288,8 +294,14 @@ export default function OrderReceipt({ order, motoboys = [], store = {} }) {
       </div>
       <div className="kv">
         <span>Subtotal</span>
-        <span>{money(subtotal)}</span>
+        <span>{money(typeof order.subtotal === "number" && order.subtotal > 0 ? order.subtotal : subtotal)}</span>
       </div>
+      {order.taxaEntrega > 0 && (
+        <div className="kv">
+          <span>Taxa de entrega</span>
+          <span>{money(order.taxaEntrega)}</span>
+        </div>
+      )}
       <hr className="sep double" />
       <div className="total">
         <span>TOTAL</span>
@@ -303,6 +315,18 @@ export default function OrderReceipt({ order, motoboys = [], store = {} }) {
           <span className="bold upper">{payment}</span>
         </div>
       )}
+      {order.trocoPara != null && (
+        <>
+          <div className="kv">
+            <span>Troco para</span>
+            <span>{money(order.trocoPara)}</span>
+          </div>
+          <div className="kv">
+            <span className="bold">Levar de troco</span>
+            <span className="bold">{money(Math.round((order.trocoPara - order.total) * 100) / 100)}</span>
+          </div>
+        </>
+      )}
       {motoboyName && (
         <div className="kv">
           <span className="bold">Entregador</span>
@@ -311,6 +335,14 @@ export default function OrderReceipt({ order, motoboys = [], store = {} }) {
       )}
 
       {(payment || motoboyName) && <hr className="sep" />}
+
+      {order.observacao && (
+        <>
+          <div className="section-title">OBSERVAÇÃO</div>
+          <div className="field bold">{order.observacao}</div>
+          <hr className="sep" />
+        </>
+      )}
 
       <div className="footer bold">Obrigado pela preferência!</div>
       <div className="notice">*** NÃO É DOCUMENTO FISCAL ***</div>

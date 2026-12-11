@@ -129,7 +129,7 @@ const FEATURES = [
   },
   {
     title: "Entregadores e comissões",
-    text: "Cadastre seus motoboys, vincule cada pedido a um entregador e acompanhe as comissões.",
+    text: "Cadastre seus entregadores, vincule cada pedido a um entregador e acompanhe as comissões.",
     icon: (
       <>
         <circle cx="6" cy="17" r="3" />
