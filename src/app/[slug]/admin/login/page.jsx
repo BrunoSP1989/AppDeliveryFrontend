@@ -26,7 +26,10 @@ export default function LoginPage() {
             await login(email, password);
             router.push(`/${slug}/admin`);
         } catch (error) {
-            alert('Credenciais inválidas');
+            // 429 = muitas tentativas: mostra a mensagem do servidor (ex.: "aguarde 15 minutos")
+            alert(error.response?.status === 429
+                ? error.response.data?.message || 'Muitas tentativas. Aguarde alguns minutos.'
+                : 'Credenciais inválidas');
         } finally {
             setIsLoading(false);
         }
