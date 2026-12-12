@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Delivery App: Frontend
 
-## Getting Started
+Interface web do Delivery App, com duas partes:
 
-First, run the development server:
+- **Vitrine** (pública): o cliente vê os produtos da loja, monta o carrinho e faz o pedido para pagar na entrega.
+- **Painel do lojista** (com login): o lojista acompanha os pedidos, despacha para os entregadores, ajusta preço, estoque e foto dos produtos e configura a loja.
+
+Feito em Next.js e consome a API do repositório `appdeliverybackend`.
+
+## Stack
+
+- Next.js 16 (App Router) e React 19
+- Tailwind CSS v4
+- axios (chamadas à API, com renovação automática da sessão)
+- react-toastify (avisos na tela)
+- jspdf e html2canvas-pro (cupom do pedido em PDF)
+
+## Páginas
+
+| Rota | O que é |
+|---|---|
+| `/` | Página inicial de apresentação |
+| `/[slug]` | Vitrine da loja (ex.: `/minha-loja`) |
+| `/[slug]/admin/login` | Login do lojista |
+| `/[slug]/admin` | Painel do lojista |
+
+### Vitrine
+
+- Lista de produtos com busca e paginação. A API da vitrine não envia preço de custo nem estoque.
+- Carrinho com subtotal, taxa de entrega e total.
+- Checkout com dados de entrega, forma de pagamento (dinheiro, cartão de crédito, cartão de débito, ticket ou PIX), troco para pagamento em dinheiro e observação.
+- Confirmação com o número do pedido e botão para falar com a loja no WhatsApp (quando a loja tiver cadastrado o número).
+- O botão de adicionar fica bloqueado quando a loja está fechada.
+
+### Painel do lojista
+
+- **Produtos:** todos os produtos da loja, ativos e inativos, com edição de preço de custo, preço de venda, estoque e foto. Produtos novos não são cadastrados aqui: eles entram pelo executável instalado no computador do lojista (`POST /create-product`).
+- **Pedidos:** cards com número, data, cliente, telefone (clicável no celular), endereço, forma de pagamento, total, troco, itens e observação. Permite vincular o entregador, marcar como entregue, cancelar e imprimir o cupom (bobina de 80 mm) ou salvar em PDF. A lista é atualizada a cada 20 segundos e mostra um aviso na tela quando chega pedido novo.
+- **Entregadores:** cadastro e lista dos entregadores, com a comissão por entrega.
+- **Relatórios:** formas de pagamento mais usadas num período, com gráfico por dia.
+- **Configurações:** abrir e fechar a loja, taxa de entrega, WhatsApp de contato, logo e troca de senha.
+
+## Estrutura
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+src/
+├── app/
+│   ├── page.js                  # Página inicial
+│   ├── layout.js
+│   ├── globals.css
+│   ├── context/AuthContext.jsx  # Sessão do lojista
+│   └── [slug]/
+│       ├── page.jsx             # Vitrine
+│       └── admin/
+│           ├── page.jsx         # Painel
+│           └── login/page.jsx
+├── components/                  # Cart, GridProducts, GridOrders, OrderReceipt, PrintOrderButton...
+└── lib/api.js                   # Cliente axios da API
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Requisitos
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+- Node.js 20 ou superior
+- A API (`appdeliverybackend`) rodando
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variáveis de ambiente
 
-## Learn More
+Crie um arquivo `.env` na raiz:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sem essa variável, o frontend usa `http://localhost:3000`. No backend, `FRONTEND_URL` precisa apontar para o endereço deste frontend (em desenvolvimento, `http://localhost:3001`), senão o navegador bloqueia as chamadas por CORS.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Executando
 
-## Deploy on Vercel
+```bash
+npm install
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Abra [http://localhost:3001](http://localhost:3001). Para produção:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+npm start
+```
+
+## Autenticação
+
+O login grava os cookies `access_token` e `refresh_token` (HTTP-only) pela API. O `src/lib/api.js` envia os cookies em toda chamada e, quando a API responde `401`, renova a sessão uma vez. Se não conseguir renovar, leva o usuário para o login do painel.
+
+Em produção, o frontend e a API precisam ficar em subdomínios do mesmo domínio (ex.: `app.seudominio.com` e `api.seudominio.com`). Em domínios diferentes, o navegador não envia o cookie e o painel não funciona.
+
+## Compatibilidade com navegadores
+
+O Tailwind CSS v4 precisa de Chrome/Edge 111+, Safari 16.4+ ou Firefox 128+. Celulares e computadores com Windows 10/11 atualizados funcionam normalmente. **No Windows 7 e 8**, o Chrome e o Edge param na versão 109, então cores e parte do estilo podem não aparecer. Esse ponto ainda precisa ser testado (ver pendências do MVP).
+
+## Licença
+
+Este projeto está sob a licença definida em [LICENSE](LICENSE).
