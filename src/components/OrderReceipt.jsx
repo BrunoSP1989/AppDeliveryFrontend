@@ -3,7 +3,7 @@ const money = (v) =>
     ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
     : v ?? "-";
 
-const PAYMENT_LABELS = {
+export const PAYMENT_LABELS = {
   DINHEIRO: "Dinheiro",
   CARTAO_CREDITO: "Cartão de crédito",
   CARTAO_DEBITO: "Cartão de débito",
