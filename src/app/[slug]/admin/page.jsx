@@ -142,7 +142,7 @@ export default function AdminStorePage() {
         async function fetchProducts() {
             try {
                 setLoadingProducts(true);
-                let productsUrl = `/${slug}/products?page=${currentPage}&limit=12`;
+                let productsUrl = `/products?page=${currentPage}&limit=12`;
                 if (searchTerm.trim() !== "") {
                     productsUrl += `&search=${encodeURIComponent(searchTerm.trim())}`;
                 }
