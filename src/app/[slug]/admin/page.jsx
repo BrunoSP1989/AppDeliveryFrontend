@@ -12,28 +12,12 @@ import PaymentMethodsReport from "../../../components/PaymentMethodsReport";
 import api from "../../../lib/api";
 import { useAuth } from '../../context/AuthContext';
 
-// Aviso de pedido novo: toast + bipe curto (o navegador pode bloquear o som até haver um clique na página)
+// Aviso de pedido novo
 function avisarNovoPedido(quantidade) {
     toast.info(
         quantidade === 1 ? "Novo pedido recebido!" : `${quantidade} novos pedidos recebidos!`,
         { autoClose: 8000 }
     );
-    try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.frequency.value = 880;
-        gain.gain.value = 0.15;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.4);
-        osc.onended = () => ctx.close();
-    } catch {
-        // Som é opcional
-    }
 }
 
 // Mostra "5511999999999" como "(11) 99999-9999" no formulário
@@ -159,8 +143,8 @@ export default function AdminStorePage() {
                 setLoadingProducts(false);
             }
         }
-        if (slug) fetchProducts();
-    }, [slug, currentPage, searchTerm]);
+        if (user) fetchProducts();
+    }, [user, currentPage, searchTerm]);
 
     // 3º useEffect: Fetch Orders (e busca de novo a cada 20s para mostrar pedidos novos)
     useEffect(() => {
