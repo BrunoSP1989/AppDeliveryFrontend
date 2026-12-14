@@ -7,7 +7,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  
+
   useEffect(() => {
     api.get('/me')
       .then(({ data }) => setUser(data.store))
@@ -15,8 +15,13 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+  /* const login = async (email, password) => {
+     const { data } = await api.post('/login', { email, password });
+     setUser(data.store);
+   };*/
   const login = async (email, password) => {
-    const { data } = await api.post('/login', { email, password });
+    await api.post('/login', { email, password });
+    const { data } = await api.get('/me');
     setUser(data.store);
   };
 
