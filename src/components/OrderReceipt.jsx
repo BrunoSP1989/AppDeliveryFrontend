@@ -1,9 +1,5 @@
 import { formatarCnpj } from "../lib/cnpj";
-
-const money = (v) =>
-  typeof v === "number"
-    ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
-    : v ?? "-";
+import { formatarWhatsapp } from "../lib/formato";
 
 export const PAYMENT_LABELS = {
   DINHEIRO: "Dinheiro",
@@ -27,11 +23,24 @@ export const orderLabel = (order) =>
     ? String(order.numeroPedido)
     : String(order._id || "").slice(-6).toUpperCase();
 
+// Soma das quantidades e subtotal (pedidos antigos não têm o subtotal gravado)
+export const orderTotals = (order) => {
+  const items = order.items || [];
+  return {
+    quantidade: items.reduce((acc, i) => acc + (Number(i.quantidade) || 0), 0),
+    subtotal:
+      order.subtotal ||
+      items.reduce((acc, i) => acc + (Number(i.precoVenda) || 0) * (Number(i.quantidade) || 0), 0),
+  };
+};
+
 export const PAPER_WIDTH_MM = 80;
 export const CONTENT_WIDTH_MM = 72;
 
+// Só preto e linhas simples: impressora térmica não imprime cinza com qualidade.
+// Consolas é mais nítida no papel que Courier New, que sai fina e clara
 export const RECEIPT_CSS = `
-  * {
+  .receipt, .receipt * {
     box-sizing: border-box;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -42,8 +51,8 @@ export const RECEIPT_CSS = `
     margin: 0 auto;
     padding: 4mm 1mm 10mm;
     background: #fff;
-    font-family: "Courier New", "Lucida Console", Courier, monospace;
-    font-size: 12px;
+    font-family: Consolas, Menlo, "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 13px;
     line-height: 1.35;
     color: #000;
     overflow-wrap: anywhere;
@@ -51,303 +60,182 @@ export const RECEIPT_CSS = `
 
   .receipt .center { text-align: center; }
   .receipt .bold { font-weight: 700; }
-  .receipt .upper { text-transform: uppercase; }
-  .receipt .small { font-size: 10px; }
 
-  /* Separadores no estilo cupom */
+  /* Linha tracejada entre os blocos */
   .receipt .sep {
     border: 0;
     border-top: 1px dashed #000;
-    margin: 6px 0;
+    margin: 7px 0;
     height: 0;
   }
-  .receipt .sep.double {
-    border-top: 3px double #000;
-  }
 
-  .receipt .section-title {
-    text-align: center;
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 2px;
-    margin: 2px 0 4px;
-  }
-
-  /* Cabeçalho da loja */
   .receipt .store-name {
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    text-align: center;
-    line-height: 1.15;
-    margin-bottom: 3px;
-  }
-  .receipt .store-info {
-    text-align: center;
-    font-size: 10px;
-    line-height: 1.45;
-  }
-
-  /* Nº do pedido */
-  .receipt .order-number {
-    text-align: center;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 2px;
     line-height: 1.2;
-    margin: 2px 0;
+    text-transform: uppercase;
+    margin-bottom: 2px;
   }
-  .receipt .doc-type {
-    text-align: center;
-    font-size: 10px;
-    letter-spacing: 1px;
-  }
+  .receipt .store-info { font-size: 12px; }
 
-  /* Linhas rótulo/valor */
-  .receipt .kv {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    margin: 1px 0;
+  .receipt .order-number {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
   }
-  .receipt .kv > span:last-child { text-align: right; }
-
-  .receipt .field { margin: 2px 0; }
-  .receipt .field .lbl {
-    font-size: 10px;
+  .receipt .order-date {
+    font-size: 16px;
     font-weight: 700;
   }
 
+  /* Nome e endereço maiores: é o que o entregador lê na rua */
   .receipt .client-name {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
+    line-height: 1.25;
     text-transform: uppercase;
   }
-
-  /* Itens */
-  .receipt .items-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
+  .receipt .client-address {
+    font-size: 15px;
     font-weight: 700;
-    padding-bottom: 2px;
-  }
-  .receipt .item { padding: 3px 0; }
-  .receipt .item + .item { border-top: 1px dotted #000; }
-  .receipt .item-desc {
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-  .receipt .item-calc {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 11px;
-  }
-  .receipt .item-calc .item-total {
-    font-weight: 700;
-    white-space: nowrap;
+    line-height: 1.25;
   }
 
-  /* Total */
-  .receipt .total {
+  /* Texto à esquerda e valor à direita */
+  .receipt .row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-size: 17px;
-    font-weight: 700;
-    margin: 4px 0;
+    gap: 8px;
   }
+  .receipt .row > span:last-child { text-align: right; }
+
+  .receipt .item + .item { margin-top: 5px; }
+  .receipt .item-desc { text-transform: uppercase; }
+
+  .receipt .total {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 3px 0;
+  }
+  .receipt .total > span { white-space: nowrap; }
 
   .receipt .notice {
+    border: 3px double #000;
+    border-width: 3px 0;
+    margin: 10px 0 0;
+    padding: 5px 0;
+    font-size: 14px;
     text-align: center;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin-top: 4px;
-  }
-
-  .receipt .footer {
-    text-align: center;
-    font-size: 11px;
-    margin-top: 2px;
   }
 `;
 
-export default function OrderReceipt({ order, motoboys = [], store = {} }) {
+// 1234.5 vira "1.234,50" (o R$ fica no título da coluna)
+const valor = (v) =>
+  (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function Row({ label, children, className = "" }) {
+  return (
+    <div className={`row ${className}`}>
+      <span>{label}</span>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+// O entregador não sai no papel: quem entrega pode mudar depois da impressão
+export default function OrderReceipt({ order, store }) {
   const c = order.client || {};
   const s = store || {};
   const items = order.items || [];
-
-  const shortId = orderLabel(order);
   const date = orderDate(order);
 
-  const assignedId = order.motoboyId?._id || order.motoboyId || "";
-  const motoboyName =
-    motoboys.find((m) => m._id === assignedId)?.name || order.motoboyId?.name || "";
-
-  const cidade = c.cidade ? (c.estado ? `${c.cidade}/${c.estado}` : c.cidade) : "";
-  const totalQty = items.reduce((acc, i) => acc + (Number(i.quantidade) || 0), 0);
-  const subtotal = items.reduce(
-    (acc, i) => acc + (Number(i.precoVenda) || 0) * (Number(i.quantidade) || 0),
-    0
-  );
+  const cidade = [c.cidade, c.estado].filter(Boolean).join("/");
+  const { quantidade, subtotal } = orderTotals(order);
   const payment = PAYMENT_LABELS[order.PaymentMethod] || order.PaymentMethod;
 
   return (
     <div className="receipt">
       {/* LOJA */}
-      <div className="store-name">{s.fantasia || "Loja"}</div>
-      <div className="store-info">
-        {s.razaoSocial && <div>{s.razaoSocial}</div>}
-        {s.cnpj && <div>CNPJ: {formatarCnpj(s.cnpj)}</div>}
-        {s.address && <div>{s.address}</div>}
-        {s.telefone && <div>Tel: {s.telefone}</div>}
+      <div className="center">
+        <div className="store-name">{s.fantasia || "Loja"}</div>
+        <div className="store-info">
+          {s.address && <div>{s.address}</div>}
+          {s.whatsapp && <div>WhatsApp: {formatarWhatsapp(s.whatsapp)}</div>}
+          {s.cnpj && <div className="bold">CNPJ: {formatarCnpj(s.cnpj)}</div>}
+        </div>
       </div>
 
-      <hr className="sep double" />
+      <hr className="sep" />
 
       {/* PEDIDO */}
-      <div className="doc-type">CUPOM DE PEDIDO - DELIVERY</div>
-      <div className="order-number">PEDIDO #{shortId}</div>
-      <div className="kv small">
-        <span>Data: {date ? date.toLocaleDateString("pt-BR") : order.data || "-"}</span>
-        <span>
-          Hora:{" "}
+      <div className="center">
+        <div className="order-number">Pedido: {orderLabel(order)}</div>
+        <div className="order-date">
           {date
-            ? date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-            : "-"}
-        </span>
+            ? `${date.toLocaleDateString("pt-BR")} ${date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
+            : order.data || "-"}
+        </div>
       </div>
 
       <hr className="sep" />
 
       {/* CLIENTE */}
-      <div className="section-title">DADOS DA ENTREGA</div>
+      <div>ENTREGAR PARA</div>
       <div className="client-name">{c.nome || "Não informado"}</div>
-      {c.telefone && (
-        <div className="field">
-          <span className="lbl">TEL: </span>
-          {c.telefone}
-        </div>
-      )}
-      <div className="field">
-        <span className="lbl">END: </span>
-        <span className="bold">
-          {c.endereco || "-"}, {c.numero || "S/N"}
-        </span>
+      <div className="client-address">
+        {c.endereco || "-"}, {c.numero || "S/N"}
       </div>
-      {c.bairro && (
-        <div className="field">
-          <span className="lbl">BAIRRO: </span>
-          {c.bairro}
-        </div>
-      )}
-      {(cidade || c.cep) && (
-        <div className="field">
-          {cidade}
-          {cidade && c.cep ? " - " : ""}
-          {c.cep && `CEP ${c.cep}`}
-        </div>
-      )}
+      <div>{[c.bairro, cidade].filter(Boolean).join(" - ")}</div>
+      {c.cep && <div>CEP: {c.cep}</div>}
+      {c.telefone && <div className="bold">Tel: {c.telefone}</div>}
 
       <hr className="sep" />
 
       {/* ITENS */}
-      <div className="section-title">ITENS DO PEDIDO</div>
-      <div className="items-head">
-        <span>QTD x VL.UNIT</span>
-        <span>TOTAL</span>
-      </div>
-      <hr className="sep" style={{ marginTop: 0 }} />
+      <div># CÓDIGO DESCRIÇÃO</div>
+      <Row label="QTD x VL UN R$">VL TOTAL R$</Row>
 
-      {items.length ? (
-        items.map((item, i) => {
-          const qty = Number(item.quantidade) || 0;
-          const hasPrice = typeof item.precoVenda === "number";
-          return (
-            <div className="item" key={item.idProduto || i}>
-              <div className="item-desc">
-                {String(i + 1).padStart(2, "0")} {item.descricao}
-              </div>
-              <div className="item-calc">
-                <span>
-                  {qty} x {hasPrice ? money(item.precoVenda) : "-"}
-                </span>
-                <span className="item-total">
-                  {hasPrice ? money(item.precoVenda * qty) : "-"}
-                </span>
-              </div>
-            </div>
-          );
-        })
-      ) : (
-        <div className="item center">Sem itens.</div>
-      )}
+      <hr className="sep" />
+
+      {items.map((item, i) => (
+        <div className="item" key={item.idProduto || i}>
+          <div className="item-desc">
+            {String(i + 1).padStart(3, "0")} {item.idProduto} {item.descricao}
+          </div>
+          <Row label={`${Number(item.quantidade).toLocaleString("pt-BR")} x ${valor(item.precoVenda)}`}>
+            {valor(item.precoVenda * item.quantidade)}
+          </Row>
+        </div>
+      ))}
 
       <hr className="sep" />
 
       {/* TOTAIS */}
-      <div className="kv">
-        <span>Qtd. de itens</span>
-        <span>{totalQty}</span>
-      </div>
-      <div className="kv">
-        <span>Subtotal</span>
-        <span>{money(typeof order.subtotal === "number" && order.subtotal > 0 ? order.subtotal : subtotal)}</span>
-      </div>
-      {order.taxaEntrega > 0 && (
-        <div className="kv">
-          <span>Taxa de entrega</span>
-          <span>{money(order.taxaEntrega)}</span>
-        </div>
-      )}
-      <hr className="sep double" />
-      <div className="total">
-        <span>TOTAL</span>
-        <span>{money(order.total)}</span>
-      </div>
-      <hr className="sep double" />
-
-      {payment && (
-        <div className="kv">
-          <span className="bold">Pagamento</span>
-          <span className="bold upper">{payment}</span>
-        </div>
-      )}
+      <Row label="QTD. TOTAL DE ITENS">{quantidade.toLocaleString("pt-BR")}</Row>
+      <Row label="SUBTOTAL">{valor(subtotal)}</Row>
+      <Row label="TAXA DE ENTREGA">{order.taxaEntrega > 0 ? valor(order.taxaEntrega) : "GRÁTIS"}</Row>
+      <Row label="VALOR TOTAL R$" className="total">{valor(order.total)}</Row>
+      {payment && <Row label="PAGAMENTO" className="bold">{payment}</Row>}
       {order.trocoPara != null && (
         <>
-          <div className="kv">
-            <span>Troco para</span>
-            <span>{money(order.trocoPara)}</span>
-          </div>
-          <div className="kv">
-            <span className="bold">Levar de troco</span>
-            <span className="bold">{money(Math.round((order.trocoPara - order.total) * 100) / 100)}</span>
-          </div>
+          <Row label="TROCO PARA">{valor(order.trocoPara)}</Row>
+          <Row label="LEVAR DE TROCO" className="bold">{valor(order.trocoPara - order.total)}</Row>
         </>
       )}
-      {motoboyName && (
-        <div className="kv">
-          <span className="bold">Entregador</span>
-          <span className="bold upper">{motoboyName}</span>
-        </div>
-      )}
 
-      {(payment || motoboyName) && <hr className="sep" />}
+      <hr className="sep" />
 
       {order.observacao && (
         <>
-          <div className="section-title">OBSERVAÇÃO</div>
-          <div className="field bold">{order.observacao}</div>
+          <div>OBSERVAÇÃO</div>
+          <div className="bold">{order.observacao}</div>
           <hr className="sep" />
         </>
       )}
 
-      <div className="footer bold">Obrigado pela preferência!</div>
-      <div className="notice">*** NÃO É DOCUMENTO FISCAL ***</div>
+      <div className="center">Obrigado e volte sempre!</div>
+      <div className="notice">NÃO É DOCUMENTO FISCAL</div>
     </div>
   );
 }

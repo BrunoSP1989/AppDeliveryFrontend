@@ -3,26 +3,14 @@ import { useState } from 'react';
 import api from '../lib/api';
 import { formatBRL, lerValor } from '../lib/formato';
 import { calcularTaxaEntrega, temEntregaGratis } from '../lib/entrega';
+import { montarMensagemPedido, PAYMENT_LABELS } from '../lib/mensagemPedido';
 import ProductPhoto from './ProductPhoto';
 
 const LIMITE_OBSERVACAO = 300;
 
-const PAYMENT_LABELS = {
-    DINHEIRO: 'Dinheiro',
-    CARTAO_CREDITO: 'Cartão de Crédito',
-    CARTAO_DEBITO: 'Cartão de Débito',
-    TICKET: 'Ticket',
-    PIX: 'PIX'
-};
-
-function linkWhatsapp(numero, pedido) {
+function linkWhatsapp(numero, pedido, nomeLoja) {
     if (!numero || !pedido) return null;
-    const texto = [
-        `Olá! Acabei de fazer o pedido #${pedido.numeroPedido ?? ''} pelo site.`,
-        `Nome: ${pedido.clienteNome || ''}`,
-        `Total: ${formatBRL(pedido.total)} (${PAYMENT_LABELS[pedido.PaymentMethod] || pedido.PaymentMethod})`
-    ].join('\n');
-    return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+    return `https://wa.me/${numero}?text=${encodeURIComponent(montarMensagemPedido(pedido, pedido.cliente, nomeLoja))}`;
 }
 
 export default function Cart({
@@ -128,7 +116,7 @@ export default function Cart({
 
             const { data } = await api.post('/create-order', payload);
 
-            setConfirmedOrder({ ...data, clienteNome: client.nome });
+            setConfirmedOrder({ ...data, cliente: client });
             setTrocoPara('');
             setObservacao('');
             setClient({
@@ -263,7 +251,7 @@ export default function Cart({
                                     <div className="space-y-2">
                                         {storeWhatsapp && (
                                             <a
-                                                href={linkWhatsapp(storeWhatsapp, confirmedOrder)}
+                                                href={linkWhatsapp(storeWhatsapp, confirmedOrder, storeName)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="w-full py-3 bg-emerald-600 text-white font-semibold text-sm rounded-xl hover:bg-emerald-700 transition-all shadow-sm flex items-center justify-center gap-2"

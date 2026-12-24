@@ -97,8 +97,8 @@ export default function PrivacyPage() {
                     </Lista>
                     <p>
                         Outras lojas do Delivery App não veem o seu pedido. Se você tocar no botão do WhatsApp depois do
-                        pedido, a mensagem leva o seu nome, o número e o total do pedido, e passa a valer também a
-                        política do WhatsApp.
+                        pedido, a mensagem já vem preenchida com o pedido, o seu nome, telefone e endereço. Ela só é
+                        enviada se você confirmar no WhatsApp, e aí passa a valer também a política dele.
                     </p>
                 </Secao>
 

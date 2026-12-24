@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import OrderReceipt, { RECEIPT_CSS, PAPER_WIDTH_MM, CONTENT_WIDTH_MM, orderLabel } from "./OrderReceipt";
+import OrderReceipt, { RECEIPT_CSS, PAPER_WIDTH_MM, orderLabel } from "./OrderReceipt";
+import { gerarPedidoPdf } from "../lib/pedidoPdf";
 
-export default function PrintOrderButton({ order, motoboys = [], store }) {
+export default function PrintOrderButton({ order, store }) {
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(null); // "print" | "pdf" | null
     const receiptRef = useRef(null);
@@ -73,33 +74,9 @@ export default function PrintOrderButton({ order, motoboys = [], store }) {
     };
 
     const handlePdf = async () => {
-        const el = receiptRef.current;
-        if (!el) return;
         setBusy("pdf");
         try {
-            const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-                import("html2canvas-pro"),
-                import("jspdf"),
-            ]);
-
-            const canvas = await html2canvas(el, {
-                scale: 3,
-                backgroundColor: "#ffffff",
-                useCORS: true,
-            });
-
-            // Página com 80mm de largura e altura proporcional ao cupom
-            const imgWidth = CONTENT_WIDTH_MM;
-            const imgHeight = (canvas.height * imgWidth) / canvas.width;
-            const marginX = (PAPER_WIDTH_MM - imgWidth) / 2;
-
-            const pdf = new jsPDF({
-                unit: "mm",
-                format: [PAPER_WIDTH_MM, imgHeight],
-                orientation: "portrait",
-            });
-            pdf.addImage(canvas.toDataURL("image/png"), "PNG", marginX, 0, imgWidth, imgHeight);
-            pdf.save(`pedido-${shortId || "cupom"}.pdf`);
+            await gerarPedidoPdf(order, store);
         } catch (err) {
             console.error("Erro ao gerar PDF:", err);
             alert("Não foi possível gerar o PDF do pedido.");
@@ -134,7 +111,7 @@ export default function PrintOrderButton({ order, motoboys = [], store }) {
                                         Cupom do pedido #{shortId}
                                     </h2>
                                     <p className="text-xs text-stone-500">
-                                        Pré-visualização da impressão ({PAPER_WIDTH_MM}mm)
+                                        Pré-visualização da impressão ({PAPER_WIDTH_MM}mm). O PDF sai em folha A4.
                                     </p>
                                 </div>
                                 <button
@@ -154,7 +131,7 @@ export default function PrintOrderButton({ order, motoboys = [], store }) {
                                 <style>{RECEIPT_CSS}</style>
                                 <div className="mx-auto w-fit shadow-md">
                                     <div ref={receiptRef} className="bg-white">
-                                        <OrderReceipt order={order} motoboys={motoboys} store={store} />
+                                        <OrderReceipt order={order} store={store} />
                                     </div>
                                 </div>
                             </div>

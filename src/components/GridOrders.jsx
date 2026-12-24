@@ -7,8 +7,10 @@ import { orderDate, orderLabel, PAYMENT_LABELS } from "./OrderReceipt";
 // Cores dinâmicas por status (fácil identificação visual na correria da operação)
 const STATUS_MAP = {
     "PENDENTE": {
-        badge: "bg-amber-50 text-amber-700 border-amber-200/80",
-        dot: "bg-amber-500",
+        // Pisca até o pedido sair de PENDENTE. Se o computador pede menos animação, fica só colorido
+        badge: "bg-amber-200 text-amber-900 border-amber-400 motion-safe:animate-piscar",
+        dot: "bg-current",
+        tamanho: "border px-3 py-1 text-[13px]",
     },
     "EM ROTA": {
         badge: "bg-blue-50 text-blue-700 border-blue-200/80",
@@ -34,7 +36,7 @@ function StatusBadge({ status }) {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase shrink-0 ${theme.badge}`}
+            className={`inline-flex items-center gap-1.5 rounded-full font-bold tracking-wide uppercase shrink-0 ${theme.tamanho || "border px-2.5 py-1 text-[11px]"} ${theme.badge}`}
         >
             <span className={`w-1.5 h-1.5 rounded-full ${theme.dot}`} />
             {status || "-"}
@@ -80,6 +82,8 @@ export default function GridOrders({
     onChangeStatus,
 }) {
     const [assigningId, setAssigningId] = useState(null);
+    // Pedido com a lista de troca de entregador aberta
+    const [trocandoId, setTrocandoId] = useState(null);
     const [statusChangingId, setStatusChangingId] = useState(null);
 
     const handleStatus = async (orderId, status) => {
@@ -98,6 +102,7 @@ export default function GridOrders({
             setAssigningId(orderId);
             await onAssignMotoboy(orderId, motoboyId);
         } finally {
+            setTrocandoId(null);
             setAssigningId(null);
         }
     };
@@ -181,12 +186,16 @@ export default function GridOrders({
                             assignedMotoboy?.name ||
                             order.motoboyId?.name ||
                             "Entregador vinculado";
+                        const trocando = trocandoId === order._id;
+                        // Na troca, não oferece quem já está no pedido
+                        const opcoesEntregador = motoboys.filter((m) => m._id !== assignedId);
+                        const podeTrocar = assignedId && order.status !== "CANCELADO";
                         const podeMudarStatus = order.status === "PENDENTE" || order.status === "EM ROTA";
 
                         return (
                             <article
                                 key={order._id}
-                                className="bg-white border border-stone-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden"
+                                className={`bg-white border rounded-2xl shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden ${order.status === "PENDENTE" ? "border-amber-400 ring-1 ring-amber-400" : "border-stone-200"}`}
                             >
                                 {/* Cabeçalho: número, data e status */}
                                 <header className="flex items-center justify-between gap-3 px-5 py-3.5 bg-stone-50 border-b border-stone-200">
@@ -326,13 +335,27 @@ export default function GridOrders({
                                             Entregador
                                         </label>
 
-                                        {assignedId ? (
+                                        {assignedId && !trocando ? (
                                             <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-800">
                                                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                                                <span className="truncate">{assignedName}</span>
+                                                <span className="min-w-0 flex-1 truncate">{assignedName}</span>
+                                                {podeTrocar && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setTrocandoId(order._id)}
+                                                        className="shrink-0 rounded-lg border border-emerald-300 bg-white px-3 py-1 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
+                                                    >
+                                                        Trocar
+                                                    </button>
+                                                )}
                                             </div>
-                                        ) : order.status !== "PENDENTE" ? (
+                                        ) : order.status !== "PENDENTE" && !trocando ? (
                                             <p className="text-sm text-stone-400 italic">Nenhum entregador vinculado.</p>
+                                        ) : trocando && opcoesEntregador.length === 0 ? (
+                                            <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+                                                {assignedName} é o único entregador da loja. Para trocar, cadastre outro no
+                                                menu Entregadores.
+                                            </p>
                                         ) : (
                                             <select
                                                 id={`motoboy-${order._id}`}
@@ -344,14 +367,37 @@ export default function GridOrders({
                                                 <option value="">
                                                     {assigningId === order._id
                                                         ? "Vinculando entregador..."
-                                                        : "Selecionar entregador..."}
+                                                        : trocando
+                                                            ? "Quem fez a entrega?"
+                                                            : "Selecionar entregador..."}
                                                 </option>
-                                                {motoboys.map((m) => (
+                                                {opcoesEntregador.map((m) => (
                                                     <option key={m._id} value={m._id}>
                                                         {m.name}
                                                     </option>
                                                 ))}
                                             </select>
+                                        )}
+                                        {trocando && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setTrocandoId(null)}
+                                                className="text-sm font-semibold text-stone-500 hover:text-stone-800"
+                                            >
+                                                {opcoesEntregador.length === 0 ? "Voltar" : "Não trocar"}
+                                            </button>
+                                        )}
+                                        {order.motoboyOriginalId && (
+                                            <div className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-600">
+                                                <p>
+                                                    Entregador original:{" "}
+                                                    <strong className="text-stone-800">{order.motoboyOriginalId.name || "-"}</strong>
+                                                </p>
+                                                <p>
+                                                    Entregador atual: <strong className="text-stone-800">{assignedName}</strong>
+                                                </p>
+                                                <p className="mt-1 text-xs text-stone-500">Só a loja vê esta informação.</p>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
@@ -379,7 +425,7 @@ export default function GridOrders({
                                         </button>
                                     )}
                                     <div className="ml-auto">
-                                        <PrintOrderButton order={order} motoboys={motoboys} store={store} />
+                                        <PrintOrderButton order={order} store={store} />
                                     </div>
                                 </footer>
                             </article>

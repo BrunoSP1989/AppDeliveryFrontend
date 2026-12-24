@@ -568,22 +568,23 @@ export default function AdminStorePage() {
             toast.error("Sua sessão expirou. Faça login novamente.");
             return;
         }
-        const currentOrder = orders.find((o) => o._id === orderId);
-        if (currentOrder && currentOrder.motoboyId) {
-            toast.warning("Este pedido já possui um entregador vinculado e não pode ser alterado.");
-            return;
-        }
-
         try {
             const { data } = await api.patch(`/orders/${orderId}/motoboy`, { motoboyId });
 
             setOrders((prev) =>
                 prev.map((o) =>
-                    o._id === orderId ? { ...o, motoboyId: data.order.motoboyId, status: data.order.status } : o
+                    o._id === orderId
+                        ? {
+                            ...o,
+                            motoboyId: data.order.motoboyId,
+                            motoboyOriginalId: data.order.motoboyOriginalId,
+                            status: data.order.status
+                        }
+                        : o
                 )
             );
 
-            toast.success("Entregador vinculado ao pedido!");
+            toast.success(data.message);
         } catch (error) {
             toast.error(
                 error.response?.data?.message || "Erro ao vincular o entregador."

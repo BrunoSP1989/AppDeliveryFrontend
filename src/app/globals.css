@@ -11,4 +11,11 @@
   --color-destaque: #b45309;     /* detalhes, com moderação */
   --color-fundo: #fafaf9;        /* fundo das páginas */
   --color-texto: #1c1917;        /* texto principal */
+
+  /* Selo do pedido pendente no painel. Vai do amarelo claro ao médio e volta, em 1.8s */
+  --animate-piscar: piscar 1.8s ease-in-out infinite;
+  @keyframes piscar {
+    0%, 100% { background-color: #fef3c7; }
+    50% { background-color: #fcd34d; }
+  }
 }
