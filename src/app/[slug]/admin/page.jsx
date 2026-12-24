@@ -11,7 +11,7 @@ import AdminSidebar from "../../../components/AdminSidebar";
 import PaymentMethodsReport from "../../../components/PaymentMethodsReport";
 import StoreMessageForm from "../../../components/StoreMessageForm";
 import api from "../../../lib/api";
-import { precoParaCampo } from "../../../lib/formato";
+import { lerValor, precoParaCampo } from "../../../lib/formato";
 import { reduzirImagem } from "../../../lib/imagem";
 import { ehLojaLogada } from "../../../lib/loja";
 import { useAuth } from '../../context/AuthContext';
@@ -37,6 +37,7 @@ function formFromStore(store) {
     const taxa = Number(store?.taxaEntrega) || 0;
     return {
         taxaEntrega: taxa > 0 ? taxa.toFixed(2).replace(".", ",") : "",
+        entregaGratisAcima: precoParaCampo(store?.entregaGratisAcima),
         whatsapp: formatarWhatsapp(store?.whatsapp),
     };
 }
@@ -84,7 +85,7 @@ export default function AdminStorePage() {
     const [logoFile, setLogoFile] = useState(null);
     const [logoPreview, setLogoPreview] = useState(null);
     const [uploadingLogo, setUploadingLogo] = useState(false);
-    const [deliveryForm, setDeliveryForm] = useState({ taxaEntrega: "", whatsapp: "" });
+    const [deliveryForm, setDeliveryForm] = useState({ taxaEntrega: "", entregaGratisAcima: "", whatsapp: "" });
     const [savingDelivery, setSavingDelivery] = useState(false);
 
     // Libera a URL temporária da prévia da logo
@@ -281,7 +282,7 @@ export default function AdminStorePage() {
         }
     }
 
-    // Taxa de entrega e WhatsApp: salva só o que mudou
+    // Taxa, entrega grátis e WhatsApp: salva só o que mudou
     async function handleSaveDelivery(e) {
         e.preventDefault();
         if (!user) {
@@ -289,17 +290,23 @@ export default function AdminStorePage() {
             return;
         }
 
-        const textoTaxa = String(deliveryForm.taxaEntrega).trim().replace(",", ".");
-        const taxa = textoTaxa === "" ? 0 : Number(textoTaxa);
+        const taxa = lerValor(deliveryForm.taxaEntrega) ?? 0;
         if (!Number.isFinite(taxa) || taxa < 0) {
             toast.warning("Informe uma taxa de entrega válida (0 para entrega grátis).");
+            return;
+        }
+        // Vazio (null) desativa a entrega grátis
+        const gratisAcima = lerValor(deliveryForm.entregaGratisAcima);
+        if (gratisAcima !== null && !(gratisAcima > 0)) {
+            toast.warning("Informe um valor maior que zero para a entrega grátis, ou deixe em branco.");
             return;
         }
         const whatsapp = deliveryForm.whatsapp.trim();
 
         const taxaMudou = Math.round(taxa * 100) !== Math.round((Number(store?.taxaEntrega) || 0) * 100);
         const whatsappMudou = whatsapp.replace(/\D/g, "") !== formFromStore(store).whatsapp.replace(/\D/g, "");
-        if (!taxaMudou && !whatsappMudou) {
+        const gratisMudou = precoParaCampo(gratisAcima) !== precoParaCampo(store?.entregaGratisAcima);
+        if (!taxaMudou && !gratisMudou && !whatsappMudou) {
             toast.info("Nada foi alterado.");
             return;
         }
@@ -310,6 +317,10 @@ export default function AdminStorePage() {
             if (taxaMudou) {
                 const { data } = await api.patch("/store/delivery-fee", { taxaEntrega: taxa });
                 atualizado.taxaEntrega = data?.store?.taxaEntrega ?? taxa;
+            }
+            if (gratisMudou) {
+                const { data } = await api.patch("/store/free-delivery", { entregaGratisAcima: gratisAcima });
+                atualizado.entregaGratisAcima = data.store.entregaGratisAcima;
             }
             if (whatsappMudou) {
                 const { data } = await api.patch("/store/whatsapp", { whatsapp });
@@ -833,6 +844,23 @@ export default function AdminStorePage() {
                                             placeholder="0,00 (entrega grátis)"
                                             className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
                                         />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="entregaGratisAcima" className="block text-sm font-medium text-stone-700">
+                                            Entrega grátis a partir de (R$)
+                                        </label>
+                                        <input
+                                            id="entregaGratisAcima"
+                                            type="text"
+                                            inputMode="decimal"
+                                            value={deliveryForm.entregaGratisAcima}
+                                            onChange={(e) => setDeliveryForm((prev) => ({ ...prev, entregaGratisAcima: e.target.value }))}
+                                            placeholder="Ex.: 50,00"
+                                            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
+                                        />
+                                        <p className="mt-1 text-xs text-stone-500">
+                                            Conta só os produtos. O aviso aparece sozinho na vitrine. Deixe em branco para sempre cobrar a taxa.
+                                        </p>
                                     </div>
                                     <div>
                                         <label htmlFor="whatsapp" className="block text-sm font-medium text-stone-700">

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from 'react';
 import api from '../lib/api';
-import { formatBRL } from '../lib/formato';
+import { formatBRL, lerValor } from '../lib/formato';
+import { calcularTaxaEntrega, temEntregaGratis } from '../lib/entrega';
 import ProductPhoto from './ProductPhoto';
 
 const LIMITE_OBSERVACAO = 300;
@@ -12,18 +13,6 @@ const PAYMENT_LABELS = {
     CARTAO_DEBITO: 'Cartão de Débito',
     TICKET: 'Ticket',
     PIX: 'PIX'
-};
-
-// Aceita "50", "50,00" ou "50.00"
-const parseValor = (texto) => {
-    const limpo = String(texto || '').trim().replace(/\s/g, '').replace('R$', '');
-    if (!limpo) return null;
-    // Vírgula é o separador decimal; "1.000" sem vírgula é milhar
-    const normalizado = limpo.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(limpo)
-        ? limpo.replace(/\./g, '').replace(',', '.')
-        : limpo;
-    const numero = Number(normalizado);
-    return Number.isFinite(numero) ? numero : NaN;
 };
 
 function linkWhatsapp(numero, pedido) {
@@ -44,7 +33,8 @@ export default function Cart({
     storeId,
     isStoreOpen,
     storeName,
-    deliveryFee = 0,
+    taxaEntregaLoja = 0,
+    entregaGratisAcima = null,
     storeWhatsapp
 }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -66,14 +56,18 @@ export default function Cart({
         cep: ''
     });
 
-    const cartTotal = cartItems.reduce((acc, item) => {
+    const somaItens = cartItems.reduce((acc, item) => {
         const price = Number(item.precoVenda) || 0;
         const qty = Number(item.quantity) || 1;
         return acc + price * qty;
     }, 0);
+    // Arredonda como a API: evita 49.99999 no lugar de 50
+    const cartTotal = Math.round(somaItens * 100) / 100;
 
     const totalItems = cartItems.reduce((acc, item) => acc + (item.quantity || 1), 0);
-    const taxaEntrega = cartItems.length > 0 ? Number(deliveryFee) || 0 : 0;
+    const regraEntrega = { taxaEntrega: taxaEntregaLoja, entregaGratisAcima };
+    const taxaEntrega = cartItems.length > 0 ? calcularTaxaEntrega(regraEntrega, cartTotal) : 0;
+    const faltaParaGratis = temEntregaGratis(regraEntrega) ? entregaGratisAcima - cartTotal : 0;
     const orderTotal = Math.round((cartTotal + taxaEntrega) * 100) / 100;
 
     const closeModal = () => {
@@ -95,7 +89,7 @@ export default function Cart({
 
         let trocoValor = null;
         if (paymentMethod === 'DINHEIRO') {
-            trocoValor = parseValor(trocoPara);
+            trocoValor = lerValor(trocoPara);
             if (Number.isNaN(trocoValor) || (trocoValor !== null && trocoValor <= 0)) {
                 alert('Informe um valor de troco válido, ou deixe em branco se não precisar de troco.');
                 return;
@@ -522,8 +516,15 @@ export default function Cart({
                                         </div>
                                         <div className="flex items-center justify-between">
                                             <span>Taxa de entrega</span>
-                                            <span>{taxaEntrega > 0 ? formatBRL(taxaEntrega) : 'Grátis'}</span>
+                                            <span className={taxaEntrega > 0 ? '' : 'font-semibold text-marca'}>
+                                                {taxaEntrega > 0 ? formatBRL(taxaEntrega) : 'Grátis'}
+                                            </span>
                                         </div>
+                                        {faltaParaGratis > 0 && (
+                                            <p className="rounded-lg bg-marca-clara px-3 py-2 text-center font-medium text-marca">
+                                                Faltam {formatBRL(faltaParaGratis)} para a entrega sair grátis
+                                            </p>
+                                        )}
                                     </div>
                                 )}
                                 <div className="flex items-center justify-between">

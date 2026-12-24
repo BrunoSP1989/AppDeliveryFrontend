@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 
 import StoreHeader from "../../components/StoreHeader";
 import StoreMessage from "../../components/StoreMessage";
+import FreeDeliveryBanner from "../../components/FreeDeliveryBanner";
 import GridProducts from "../../components/GridProducts";
 import Cart from "../../components/Cart";
 
@@ -194,6 +195,7 @@ export default function StorePage() {
         <main className="relative min-h-screen bg-fundo px-4 py-8 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-7xl space-y-6">
                 <StoreHeader store={store} />
+                <FreeDeliveryBanner store={store} />
                 <StoreMessage mensagem={store.mensagem} />
 
                 <GridProducts
@@ -221,7 +223,8 @@ export default function StorePage() {
                     storeId={store.id}
                     isStoreOpen={store.active}
                     storeName={store.fantasia}
-                    deliveryFee={Number(store.taxaEntrega) || 0}
+                    taxaEntregaLoja={store.taxaEntrega}
+                    entregaGratisAcima={store.entregaGratisAcima}
                     storeWhatsapp={store.whatsapp}
                 />
             </div>
