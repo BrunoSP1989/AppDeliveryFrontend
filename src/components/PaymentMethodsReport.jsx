@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import api from "../lib/api";
+import { formatPercent } from "../lib/formato";
 import { RevenueShareBar, DailyPaymentsChart, methodInfo } from "./PaymentMethodsCharts";
 
 const PAYMENT_LABELS = {
@@ -66,17 +67,17 @@ export default function PaymentMethodsReport() {
     const maxPedidos = Math.max(1, ...metodos.map((m) => m.pedidos));
 
     return (
-        <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-col gap-4 border-b border-slate-100 pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <section className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col gap-4 border-b border-stone-100 pb-6 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h2 className="text-lg font-bold text-slate-800">Formas de pagamento</h2>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <h2 className="text-lg font-bold text-stone-800">Formas de pagamento</h2>
+                    <p className="mt-1 text-sm text-stone-500">
                         Pedidos por forma de pagamento no período (pedidos cancelados não entram).
                     </p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
-                    <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+                    <label className="flex flex-col gap-1 text-xs font-medium text-stone-600">
                         Data inicial
                         <input
                             type="date"
@@ -84,10 +85,10 @@ export default function PaymentMethodsReport() {
                             value={filters.startDate}
                             max={filters.endDate}
                             onChange={(e) => setFilters((f) => ({ ...f, startDate: e.target.value }))}
-                            className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                            className="rounded-lg border border-stone-200 px-3 py-2 text-sm text-stone-800 focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
                         />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+                    <label className="flex flex-col gap-1 text-xs font-medium text-stone-600">
                         Data final
                         <input
                             type="date"
@@ -95,13 +96,13 @@ export default function PaymentMethodsReport() {
                             value={filters.endDate}
                             min={filters.startDate}
                             onChange={(e) => setFilters((f) => ({ ...f, endDate: e.target.value }))}
-                            className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                            className="rounded-lg border border-stone-200 px-3 py-2 text-sm text-stone-800 focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
                         />
                     </label>
                     <button
                         type="submit"
                         disabled={loading}
-                        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-40"
+                        className="rounded-lg bg-marca px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-marca-escura disabled:opacity-40"
                     >
                         {loading ? "Carregando..." : "Filtrar"}
                     </button>
@@ -110,13 +111,13 @@ export default function PaymentMethodsReport() {
 
             {/* Resumo do período */}
             <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
-                    <p className="text-xs font-medium text-slate-500">Pedidos no período</p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">{totalPedidos}</p>
+                <div className="rounded-xl border border-stone-100 bg-stone-50/60 p-4">
+                    <p className="text-xs font-medium text-stone-500">Pedidos no período</p>
+                    <p className="mt-1 text-2xl font-bold text-stone-900">{totalPedidos}</p>
                 </div>
-                <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
-                    <p className="text-xs font-medium text-slate-500">Total vendido</p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">
+                <div className="rounded-xl border border-stone-100 bg-stone-50/60 p-4">
+                    <p className="text-xs font-medium text-stone-500">Total vendido</p>
+                    <p className="mt-1 text-2xl font-bold text-stone-900">
                         {currency.format(report?.totalVendido || 0)}
                     </p>
                 </div>
@@ -124,9 +125,9 @@ export default function PaymentMethodsReport() {
 
             {/* Ranking das formas de pagamento */}
             {loading && !report ? (
-                <p className="py-10 text-center text-sm text-slate-500">Carregando relatório...</p>
+                <p className="py-10 text-center text-sm text-stone-500">Carregando relatório...</p>
             ) : metodos.length === 0 ? (
-                <p className="py-10 text-center text-sm text-slate-500">
+                <p className="py-10 text-center text-sm text-stone-500">
                     Nenhum pedido encontrado no período selecionado.
                 </p>
             ) : (
@@ -134,8 +135,8 @@ export default function PaymentMethodsReport() {
                 {/* Gráfico: participação de cada forma no faturamento */}
                 <div className="space-y-3">
                     <div>
-                        <h3 className="text-sm font-semibold text-slate-800">Participação no faturamento</h3>
-                        <p className="text-xs text-slate-500">Parte do valor vendido em cada forma de pagamento.</p>
+                        <h3 className="text-sm font-semibold text-stone-800">Participação no faturamento</h3>
+                        <p className="text-xs text-stone-500">Parte do valor vendido em cada forma de pagamento.</p>
                     </div>
                     <RevenueShareBar metodos={metodos} />
                 </div>
@@ -143,8 +144,8 @@ export default function PaymentMethodsReport() {
                 {/* Gráfico: evolução no período */}
                 <div className="space-y-3">
                     <div>
-                        <h3 className="text-sm font-semibold text-slate-800">Pedidos por dia e forma de pagamento</h3>
-                        <p className="text-xs text-slate-500">Passe o mouse sobre uma coluna para ver os valores.</p>
+                        <h3 className="text-sm font-semibold text-stone-800">Pedidos por dia e forma de pagamento</h3>
+                        <p className="text-xs text-stone-500">Passe o mouse sobre uma coluna para ver os valores.</p>
                     </div>
                     <DailyPaymentsChart
                         porDia={report?.porDia || []}
@@ -155,7 +156,7 @@ export default function PaymentMethodsReport() {
 
                 {/* Ranking por número de pedidos (também serve de tabela com os valores) */}
                 <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-slate-800">Ranking por número de pedidos</h3>
+                    <h3 className="text-sm font-semibold text-stone-800">Ranking por número de pedidos</h3>
                 <ul className="space-y-4">
                     {metodos.map((m, index) => {
                         const percent = totalPedidos ? (m.pedidos / totalPedidos) * 100 : 0;
@@ -163,26 +164,26 @@ export default function PaymentMethodsReport() {
                         return (
                             <li
                                 key={m.metodo}
-                                title={`${label}: ${m.pedidos} pedido(s), ${percent.toFixed(1)}% · ${currency.format(m.total)}`}
+                                title={`${label}: ${m.pedidos} pedido(s), ${formatPercent(percent)} · ${currency.format(m.total)}`}
                             >
                                 <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-                                    <span className="font-medium text-slate-800">
-                                        <span className="mr-2 text-xs text-slate-400">{index + 1}º</span>
+                                    <span className="font-medium text-stone-800">
+                                        <span className="mr-2 text-xs text-stone-400">{index + 1}º</span>
                                         <span
                                             className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] align-middle"
                                             style={{ backgroundColor: methodInfo(m.metodo).color }}
                                         />
                                         {label}
                                     </span>
-                                    <span className="shrink-0 text-slate-600">
-                                        <strong className="text-slate-900">{m.pedidos}</strong>{" "}
-                                        {m.pedidos === 1 ? "pedido" : "pedidos"} · {percent.toFixed(1)}%
-                                        <span className="ml-2 text-xs text-slate-400">{currency.format(m.total)}</span>
+                                    <span className="shrink-0 text-stone-600">
+                                        <strong className="text-stone-900">{m.pedidos}</strong>{" "}
+                                        {m.pedidos === 1 ? "pedido" : "pedidos"} · {formatPercent(percent)}
+                                        <span className="ml-2 text-xs text-stone-400">{currency.format(m.total)}</span>
                                     </span>
                                 </div>
-                                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-100">
                                     <div
-                                        className="h-full rounded-full bg-indigo-500"
+                                        className="h-full rounded-full bg-marca"
                                         style={{ width: `${(m.pedidos / maxPedidos) * 100}%` }}
                                     />
                                 </div>

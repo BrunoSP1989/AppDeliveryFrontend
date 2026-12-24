@@ -10,6 +10,7 @@ import GridMotoboys from "../../../components/GridMotoboys";
 import AdminSidebar from "../../../components/AdminSidebar";
 import PaymentMethodsReport from "../../../components/PaymentMethodsReport";
 import api from "../../../lib/api";
+import { precoParaCampo } from "../../../lib/formato";
 import { useAuth } from '../../context/AuthContext';
 
 // Aviso de pedido novo
@@ -406,9 +407,9 @@ export default function AdminStorePage() {
         setSelectedProduct(product);
         setSelectedFile(null);
         setPriceStockForm({
-            precoCusto: product.precoCusto ?? "",
-            precoVenda: product.precoVenda ?? "",
-            estoque: product.estoque ?? ""
+            precoCusto: precoParaCampo(product.precoCusto),
+            precoVenda: precoParaCampo(product.precoVenda),
+            estoque: String(product.estoque ?? "").replace(".", ",")
         });
     }
 
@@ -659,15 +660,15 @@ export default function AdminStorePage() {
 
     if (loadingStore || loading) {
         return (
-            <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-500 border-t-transparent" />
-                <p className="text-sm font-medium text-slate-600">Carregando painel admin...</p>
+            <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-fundo">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-stone-500 border-t-transparent" />
+                <p className="text-sm font-medium text-stone-600">Carregando painel admin...</p>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 lg:flex">
+        <div className="min-h-screen bg-fundo lg:flex">
             <AdminSidebar
                 storeName={store?.fantasia || slug}
                 logoUrl={store?.logoStoreUrl}
@@ -681,17 +682,17 @@ export default function AdminStorePage() {
                 <div className="mx-auto max-w-7xl space-y-6">
 
                     {/* Header Admin */}
-                    <header className="rounded-2xl border border-slate-200 bg-linear-to-br from-white to-slate-50/50 p-6 shadow-sm">
+                    <header className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                             <div>
-                                <h1 className="text-2xl font-bold tracking-tight text-slate-800">
+                                <h1 className="text-2xl font-bold tracking-tight text-stone-800">
                                     {activeSection === "produtos" && "Produtos"}
                                     {activeSection === "pedidos" && "Pedidos"}
                                     {activeSection === "motoboys" && "Entregadores"}
                                     {activeSection === "relatorios" && "Relatórios"}
                                     {activeSection === "configuracoes" && "Configurações"}
                                 </h1>
-                                <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
+                                <div className="mt-1 flex items-center gap-2 text-sm text-stone-500">
                                     <span>
                                         {activeSection === "produtos" && "Gerenciando catálogo da loja"}
                                         {activeSection === "pedidos" && "Acompanhando pedidos da loja"}
@@ -699,8 +700,8 @@ export default function AdminStorePage() {
                                         {activeSection === "relatorios" && "Acompanhando os resultados da loja"}
                                         {activeSection === "configuracoes" && "Ajustes gerais da loja"}
                                     </span>
-                                    <span className="h-1 w-1 rounded-full bg-slate-300"></span>
-                                    <span className="inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                                    <span className="h-1 w-1 rounded-full bg-stone-300"></span>
+                                    <span className="inline-flex items-center rounded-full border border-marca/20 bg-marca-clara px-2.5 py-0.5 text-xs font-semibold text-marca">
                                         {store?.fantasia || slug}
                                     </span>
                                 </div>
@@ -759,9 +760,9 @@ export default function AdminStorePage() {
                     {activeSection === "configuracoes" && (
                         <>
                             {/* Status da loja */}
-                            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                                <h2 className="text-lg font-bold text-slate-800">Status da loja</h2>
-                                <p className="mt-1 text-sm text-slate-500">
+                            <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+                                <h2 className="text-lg font-bold text-stone-800">Status da loja</h2>
+                                <p className="mt-1 text-sm text-stone-500">
                                     Defina se a loja está recebendo pedidos ou fechada.
                                 </p>
 
@@ -770,20 +771,20 @@ export default function AdminStorePage() {
                                         <span
                                             className={`h-3 w-3 rounded-full ${isStoreActive ? "bg-emerald-500" : "bg-red-500"}`}
                                         />
-                                        <span className="text-sm font-medium text-slate-700">
+                                        <span className="text-sm font-medium text-stone-700">
                                             Status atual:{" "}
                                             <strong>{isStoreActive ? "Ativo" : "Fechado"}</strong>
                                         </span>
                                     </div>
 
-                                    <div className="inline-flex rounded-lg border border-slate-200 p-1">
+                                    <div className="inline-flex rounded-lg border border-stone-200 p-1">
                                         <button
                                             type="button"
                                             disabled={updatingStatus || isStoreActive}
                                             onClick={() => handleChangeStoreStatus(true)}
                                             className={`rounded-md px-4 py-2 text-sm font-medium transition ${isStoreActive
                                                 ? "bg-emerald-600 text-white"
-                                                : "text-slate-600 hover:bg-slate-100"
+                                                : "text-stone-600 hover:bg-stone-100"
                                                 } disabled:cursor-not-allowed disabled:opacity-60`}
                                         >
                                             Ativo
@@ -794,7 +795,7 @@ export default function AdminStorePage() {
                                             onClick={() => handleChangeStoreStatus(false)}
                                             className={`rounded-md px-4 py-2 text-sm font-medium transition ${!isStoreActive
                                                 ? "bg-red-600 text-white"
-                                                : "text-slate-600 hover:bg-slate-100"
+                                                : "text-stone-600 hover:bg-stone-100"
                                                 } disabled:cursor-not-allowed disabled:opacity-60`}
                                         >
                                             Fechado
@@ -803,20 +804,20 @@ export default function AdminStorePage() {
                                 </div>
 
                                 {updatingStatus && (
-                                    <p className="mt-3 text-xs text-slate-500">Atualizando status...</p>
+                                    <p className="mt-3 text-xs text-stone-500">Atualizando status...</p>
                                 )}
                             </section>
 
                             {/* Entrega e contato */}
-                            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                                <h2 className="text-lg font-bold text-slate-800">Entrega e contato</h2>
-                                <p className="mt-1 text-sm text-slate-500">
+                            <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+                                <h2 className="text-lg font-bold text-stone-800">Entrega e contato</h2>
+                                <p className="mt-1 text-sm text-stone-500">
                                     A taxa é somada ao total de cada pedido. O WhatsApp aparece para o cliente depois que ele finaliza o pedido.
                                 </p>
 
                                 <form onSubmit={handleSaveDelivery} className="mt-5 max-w-md space-y-4">
                                     <div>
-                                        <label htmlFor="taxaEntrega" className="block text-sm font-medium text-slate-700">
+                                        <label htmlFor="taxaEntrega" className="block text-sm font-medium text-stone-700">
                                             Taxa de entrega (R$)
                                         </label>
                                         <input
@@ -826,11 +827,11 @@ export default function AdminStorePage() {
                                             value={deliveryForm.taxaEntrega}
                                             onChange={(e) => setDeliveryForm((prev) => ({ ...prev, taxaEntrega: e.target.value }))}
                                             placeholder="0,00 (entrega grátis)"
-                                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
+                                            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
                                         />
                                     </div>
                                     <div>
-                                        <label htmlFor="whatsapp" className="block text-sm font-medium text-slate-700">
+                                        <label htmlFor="whatsapp" className="block text-sm font-medium text-stone-700">
                                             WhatsApp da loja
                                         </label>
                                         <input
@@ -839,14 +840,14 @@ export default function AdminStorePage() {
                                             value={deliveryForm.whatsapp}
                                             onChange={(e) => setDeliveryForm((prev) => ({ ...prev, whatsapp: e.target.value }))}
                                             placeholder="(11) 99999-9999"
-                                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
+                                            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
                                         />
-                                        <p className="mt-1 text-xs text-slate-400">Com DDD. Deixe em branco para não mostrar o botão.</p>
+                                        <p className="mt-1 text-xs text-stone-400">Com DDD. Deixe em branco para não mostrar o botão.</p>
                                     </div>
                                     <button
                                         type="submit"
                                         disabled={savingDelivery}
-                                        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="rounded-lg bg-marca px-4 py-2 text-sm font-medium text-white transition hover:bg-marca-escura disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {savingDelivery ? "Salvando..." : "Salvar"}
                                     </button>
@@ -854,14 +855,14 @@ export default function AdminStorePage() {
                             </section>
 
                             {/* Logo da loja */}
-                            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                                <h2 className="text-lg font-bold text-slate-800">Logo da loja</h2>
-                                <p className="mt-1 text-sm text-slate-500">
+                            <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+                                <h2 className="text-lg font-bold text-stone-800">Logo da loja</h2>
+                                <p className="mt-1 text-sm text-stone-500">
                                     Aparece no topo da página da loja. JPEG, PNG ou WEBP, até 2 MB. Prefira uma imagem quadrada.
                                 </p>
 
                                 <form onSubmit={handleUploadLogo} className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center">
-                                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-stone-200 bg-stone-50">
                                         {logoPreview || store?.logoStoreUrl ? (
                                             <Image
                                                 src={logoPreview || store.logoStoreUrl}
@@ -872,7 +873,7 @@ export default function AdminStorePage() {
                                                 unoptimized={Boolean(logoPreview)}
                                             />
                                         ) : (
-                                            <span className="px-2 text-center text-xs text-slate-400">Sem logo</span>
+                                            <span className="px-2 text-center text-xs text-stone-400">Sem logo</span>
                                         )}
                                     </div>
 
@@ -884,13 +885,13 @@ export default function AdminStorePage() {
                                             accept="image/jpeg,image/png,image/webp"
                                             onChange={handleLogoChange}
                                             disabled={uploadingLogo}
-                                            className="block w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+                                            className="block w-full text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-stone-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-stone-700 hover:file:bg-stone-200"
                                         />
                                         <div className="flex gap-2">
                                             <button
                                                 type="submit"
                                                 disabled={uploadingLogo || !logoFile}
-                                                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                                className="rounded-lg bg-marca px-4 py-2 text-sm font-medium text-white transition hover:bg-marca-escura disabled:cursor-not-allowed disabled:opacity-60"
                                             >
                                                 {uploadingLogo ? "Enviando..." : "Salvar logo"}
                                             </button>
@@ -898,7 +899,7 @@ export default function AdminStorePage() {
                                                 <button
                                                     type="button"
                                                     onClick={clearLogoSelection}
-                                                    className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+                                                    className="rounded-lg px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100"
                                                 >
                                                     Cancelar
                                                 </button>
@@ -909,15 +910,15 @@ export default function AdminStorePage() {
                             </section>
 
                             {/* Alterar senha */}
-                            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                                <h2 className="text-lg font-bold text-slate-800">Alterar senha</h2>
-                                <p className="mt-1 text-sm text-slate-500">
+                            <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+                                <h2 className="text-lg font-bold text-stone-800">Alterar senha</h2>
+                                <p className="mt-1 text-sm text-stone-500">
                                     Informe a senha atual e escolha uma nova senha.
                                 </p>
 
                                 <form onSubmit={handleUpdatePassword} className="mt-5 max-w-md space-y-4">
                                     <div>
-                                        <label htmlFor="oldpassword" className="mb-1 block text-sm font-medium text-slate-700">
+                                        <label htmlFor="oldpassword" className="mb-1 block text-sm font-medium text-stone-700">
                                             Senha atual
                                         </label>
                                         <input
@@ -927,12 +928,12 @@ export default function AdminStorePage() {
                                             autoComplete="current-password"
                                             value={passwordForm.oldpassword}
                                             onChange={handlePasswordChange}
-                                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                                            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
                                         />
                                     </div>
 
                                     <div>
-                                        <label htmlFor="password" className="mb-1 block text-sm font-medium text-slate-700">
+                                        <label htmlFor="password" className="mb-1 block text-sm font-medium text-stone-700">
                                             Nova senha
                                         </label>
                                         <input
@@ -942,12 +943,12 @@ export default function AdminStorePage() {
                                             autoComplete="new-password"
                                             value={passwordForm.password}
                                             onChange={handlePasswordChange}
-                                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                                            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
                                         />
                                     </div>
 
                                     <div>
-                                        <label htmlFor="confirmPassword" className="mb-1 block text-sm font-medium text-slate-700">
+                                        <label htmlFor="confirmPassword" className="mb-1 block text-sm font-medium text-stone-700">
                                             Confirmar nova senha
                                         </label>
                                         <input
@@ -957,14 +958,14 @@ export default function AdminStorePage() {
                                             autoComplete="new-password"
                                             value={passwordForm.confirmPassword}
                                             onChange={handlePasswordChange}
-                                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                                            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
                                         />
                                     </div>
 
                                     <button
                                         type="submit"
                                         disabled={changingPassword}
-                                        className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="w-full rounded-lg bg-marca py-2 font-medium text-white hover:bg-marca-escura disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {changingPassword ? "Alterando..." : "Alterar senha"}
                                     </button>
@@ -977,15 +978,15 @@ export default function AdminStorePage() {
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
                         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
                             <div className="flex justify-between items-start mb-4">
-                                <h2 className="text-lg font-bold text-slate-800">Novo entregador</h2>
-                                <button onClick={closeMotoboyModal} className="text-slate-400 hover:text-slate-600">
+                                <h2 className="text-lg font-bold text-stone-800">Novo entregador</h2>
+                                <button onClick={closeMotoboyModal} className="text-stone-400 hover:text-stone-600">
                                     ✕
                                 </button>
                             </div>
 
                             <form onSubmit={handleCreateMotoboy} className="space-y-4">
                                 <div>
-                                    <label htmlFor="motoboy-name" className="mb-1 block text-sm font-medium text-slate-700">
+                                    <label htmlFor="motoboy-name" className="mb-1 block text-sm font-medium text-stone-700">
                                         Nome
                                     </label>
                                     <input
@@ -995,12 +996,12 @@ export default function AdminStorePage() {
                                         autoFocus
                                         value={motoboyForm.name}
                                         onChange={handleMotoboyFormChange}
-                                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                                        className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
                                     />
                                 </div>
 
                                 <div>
-                                    <label htmlFor="motoboy-comission" className="mb-1 block text-sm font-medium text-slate-700">
+                                    <label htmlFor="motoboy-comission" className="mb-1 block text-sm font-medium text-stone-700">
                                         Comissão
                                     </label>
                                     <input
@@ -1012,7 +1013,7 @@ export default function AdminStorePage() {
                                         inputMode="decimal"
                                         value={motoboyForm.commission}
                                         onChange={handleMotoboyFormChange}
-                                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                                        className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
                                     />
                                 </div>
 
@@ -1020,14 +1021,14 @@ export default function AdminStorePage() {
                                     <button
                                         type="button"
                                         onClick={closeMotoboyModal}
-                                        className="w-full rounded-lg border border-slate-300 py-2 font-medium text-slate-700 hover:bg-slate-50"
+                                        className="w-full rounded-lg border border-stone-300 py-2 font-medium text-stone-700 hover:bg-stone-50"
                                     >
                                         Cancelar
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={creatingMotoboy}
-                                        className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="w-full rounded-lg bg-marca py-2 font-medium text-white hover:bg-marca-escura disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {creatingMotoboy ? "Cadastrando..." : "Cadastrar"}
                                     </button>
@@ -1042,30 +1043,30 @@ export default function AdminStorePage() {
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
                         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
                             <div className="flex justify-between items-start mb-4">
-                                <h2 className="text-lg font-bold text-slate-800">Detalhes do Produto</h2>
-                                <button onClick={closeProductModal} className="text-slate-400 hover:text-slate-600">
+                                <h2 className="text-lg font-bold text-stone-800">Detalhes do Produto</h2>
+                                <button onClick={closeProductModal} className="text-stone-400 hover:text-stone-600">
                                     ✕
                                 </button>
                             </div>
 
                             <div className="space-y-4">
                                 <div>
-                                    <p className="text-sm font-semibold text-slate-500">Nome do Produto</p>
-                                    <p className="text-slate-800">{selectedProduct.descricao}</p>
+                                    <p className="text-sm font-semibold text-stone-500">Nome do Produto</p>
+                                    <p className="text-stone-800">{selectedProduct.descricao}</p>
                                 </div>
 
                                 <div>
-                                    <p className="text-sm font-semibold text-slate-500">Descrição</p>
-                                    <p className="text-slate-700 text-sm">
+                                    <p className="text-sm font-semibold text-stone-500">Descrição</p>
+                                    <p className="text-stone-700 text-sm">
                                         {selectedProduct.description || "Nenhuma descrição disponível."}
                                     </p>
                                 </div>
-                                <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
+                                <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-4">
                                     <div>
-                                        <h3 className="text-sm font-bold text-slate-800">
+                                        <h3 className="text-sm font-bold text-stone-800">
                                             {selectedProduct.active ? "Produto ativo" : "Produto inativo"}
                                         </h3>
-                                        <p className="text-xs text-slate-500">
+                                        <p className="text-xs text-stone-500">
                                             {selectedProduct.active ? "Aparece na vitrine." : "Não aparece na vitrine."}
                                         </p>
                                     </div>
@@ -1073,40 +1074,40 @@ export default function AdminStorePage() {
                                         type="button"
                                         onClick={handleToggleProductStatus}
                                         disabled={savingProductStatus}
-                                        className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed ${selectedProduct.active ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"}`}
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed ${selectedProduct.active ? "border border-rose-200 bg-white text-rose-700 hover:bg-rose-50" : "border border-marca bg-marca text-white hover:bg-marca-escura"}`}
                                     >
                                         {savingProductStatus ? "Salvando..." : selectedProduct.active ? "Desativar" : "Ativar"}
                                     </button>
                                 </div>
-                                <div className="border-t border-slate-200 pt-4">
-                                    <h3 className="text-sm font-bold text-slate-800 mb-3">Preço e Estoque</h3>
+                                <div className="border-t border-stone-200 pt-4">
+                                    <h3 className="text-sm font-bold text-stone-800 mb-3">Preço e Estoque</h3>
                                     <form onSubmit={handleUpdatePriceStock} className="space-y-3">
                                         <div className="grid grid-cols-2 gap-3">
                                             <label className="block">
-                                                <span className="text-xs font-semibold text-slate-500">Preço de Custo (R$)</span>
+                                                <span className="text-xs font-semibold text-stone-500">Preço de Custo (R$)</span>
                                                 <input
                                                     type="text"
                                                     inputMode="decimal"
                                                     value={priceStockForm.precoCusto}
                                                     onChange={(e) => setPriceStockForm((f) => ({ ...f, precoCusto: e.target.value }))}
                                                     placeholder="0,00"
-                                                    className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                                                    className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-marca/30"
                                                 />
                                             </label>
                                             <label className="block">
-                                                <span className="text-xs font-semibold text-slate-500">Preço de Venda (R$)</span>
+                                                <span className="text-xs font-semibold text-stone-500">Preço de Venda (R$)</span>
                                                 <input
                                                     type="text"
                                                     inputMode="decimal"
                                                     value={priceStockForm.precoVenda}
                                                     onChange={(e) => setPriceStockForm((f) => ({ ...f, precoVenda: e.target.value }))}
                                                     placeholder="0,00"
-                                                    className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                                                    className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-marca/30"
                                                 />
                                             </label>
                                         </div>
                                         <label className="block">
-                                            <span className="text-xs font-semibold text-slate-500">
+                                            <span className="text-xs font-semibold text-stone-500">
                                                 Estoque{selectedProduct.unidade ? ` (${selectedProduct.unidade})` : ""}
                                             </span>
                                             <input
@@ -1115,33 +1116,33 @@ export default function AdminStorePage() {
                                                 value={priceStockForm.estoque}
                                                 onChange={(e) => setPriceStockForm((f) => ({ ...f, estoque: e.target.value }))}
                                                 placeholder="0"
-                                                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                                                className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-marca/30"
                                             />
                                         </label>
                                         <button
                                             type="submit"
                                             disabled={savingPriceStock}
-                                            className="w-full rounded-lg bg-slate-900 py-2 font-medium text-white hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="w-full rounded-lg bg-marca py-2 font-medium text-white hover:bg-marca-escura disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             {savingPriceStock ? "Salvando..." : "Salvar Preço e Estoque"}
                                         </button>
                                     </form>
                                 </div>
 
-                                <div className="border-t border-slate-200 pt-4 mt-4">
-                                    <h3 className="text-sm font-bold text-slate-800 mb-2">Atualizar Foto</h3>
+                                <div className="border-t border-stone-200 pt-4 mt-4">
+                                    <h3 className="text-sm font-bold text-stone-800 mb-2">Atualizar Foto</h3>
                                     <form onSubmit={handleUploadPhoto} className="space-y-3">
                                         <input
                                             type="file"
                                             accept="image/jpeg, image/png, image/webp"
                                             onChange={(e) => setSelectedFile(e.target.files[0])}
-                                            className="w-full text-sm text-slate-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                                            className="w-full text-sm text-stone-500 file:mr-4 file:rounded-full file:border-0 file:bg-marca-clara file:px-4 file:py-2 file:text-sm file:font-semibold file:text-marca hover:file:bg-marca/15"
                                         />
 
                                         <button
                                             type="submit"
                                             disabled={uploading || !selectedFile}
-                                            className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="w-full rounded-lg bg-marca py-2 font-medium text-white hover:bg-marca-escura disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             {uploading ? "Enviando..." : "Salvar Foto"}
                                         </button>

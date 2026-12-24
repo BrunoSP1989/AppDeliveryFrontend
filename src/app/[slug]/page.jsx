@@ -150,9 +150,9 @@ export default function StorePage() {
 
     if (loadingStore) {
         return (
-            <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-cyan-50/30">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-cyan-500 border-t-transparent" />
-                <p className="text-sm font-medium text-slate-600">
+            <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-fundo">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-marca border-t-transparent" />
+                <p className="text-sm font-medium text-stone-600">
                     Carregando dados da vitrine...
                 </p>
             </div>
@@ -161,12 +161,12 @@ export default function StorePage() {
 
     if (storeError) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-cyan-50/30 p-4 text-center">
+            <div className="flex min-h-screen items-center justify-center bg-fundo p-4 text-center">
                 <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-rose-50 p-6">
                     <p className="font-semibold text-rose-600">
                         {storeError}
                     </p>
-                    <p className="mt-2 text-xs text-slate-400">
+                    <p className="mt-2 text-xs text-stone-400">
                         Loja pesquisada: {slug}
                     </p>
                 </div>
@@ -176,12 +176,12 @@ export default function StorePage() {
 
     if (!store) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-cyan-50/30 p-4">
-                <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center">
-                    <h2 className="text-lg font-bold text-slate-800">
+            <div className="flex min-h-screen items-center justify-center bg-fundo p-4">
+                <div className="max-w-md rounded-2xl border border-stone-200 bg-white p-8 text-center">
+                    <h2 className="text-lg font-bold text-stone-800">
                         Loja não encontrada
                     </h2>
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-stone-500">
                         Verifique se o endereço está correto ou tente novamente.
                     </p>
                 </div>
@@ -190,7 +190,7 @@ export default function StorePage() {
     }
 
     return (
-        <main className="relative min-h-screen bg-cyan-50/20 px-4 py-8 sm:px-6 lg:px-8">
+        <main className="relative min-h-screen bg-fundo px-4 py-8 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-7xl space-y-6">
                 <StoreHeader store={store} />
 

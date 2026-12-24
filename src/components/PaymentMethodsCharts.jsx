@@ -1,18 +1,20 @@
 "use client";
 import { useState } from "react";
+import { formatPercent } from "../lib/formato";
 
 // Ordem fixa das formas de pagamento: define a cor de cada uma e a ordem de empilhamento.
 // A cor acompanha a forma de pagamento (nunca a posição no ranking).
+// Cores conferidas para daltonismo, em todos os pares. "ink" é a cor do texto em cima.
 export const PAYMENT_METHODS = [
-    { id: "DINHEIRO", label: "Dinheiro", color: "#257de0", ink: "#ffffff" },
-    { id: "CARTAO_CREDITO", label: "Cartão de Crédito", color: "#f47230", ink: "#ffffff" },
-    { id: "CARTAO_DEBITO", label: "Cartão de Débito", color: "#00b894", ink: "#ffffff" },
-    { id: "TICKET", label: "Ticket", color: "#f2a600", ink: "#0b0b0b" },
-    { id: "PIX", label: "PIX", color: "#ee7fac", ink: "#ffffff" },
+    { id: "DINHEIRO", label: "Dinheiro", color: "#00897b", ink: "#ffffff" },
+    { id: "CARTAO_CREDITO", label: "Cartão de Crédito", color: "#b4471f", ink: "#ffffff" },
+    { id: "CARTAO_DEBITO", label: "Cartão de Débito", color: "#3573cc", ink: "#ffffff" },
+    { id: "TICKET", label: "Ticket", color: "#e3a82b", ink: "#1c1917" },
+    { id: "PIX", label: "PIX", color: "#7a3d8f", ink: "#ffffff" },
 ];
 
 const METHOD_BY_ID = Object.fromEntries(PAYMENT_METHODS.map((m) => [m.id, m]));
-const FALLBACK = { label: "Outro", color: "#8a8a8a", ink: "#ffffff" };
+const FALLBACK = { label: "Outro", color: "#6f6b66", ink: "#ffffff" };
 
 export function methodInfo(id) {
     return METHOD_BY_ID[id] || { ...FALLBACK, id, label: id || FALLBACK.label };
@@ -34,7 +36,7 @@ function Legend({ methods }) {
     return (
         <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
             {methods.map((m) => (
-                <li key={m.id} className="flex items-center gap-1.5 text-xs text-slate-600">
+                <li key={m.id} className="flex items-center gap-1.5 text-xs text-stone-600">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: m.color }} />
                     {m.label}
                 </li>
@@ -46,7 +48,7 @@ function Legend({ methods }) {
 function Tooltip({ children, style }) {
     return (
         <div
-            className="pointer-events-none absolute z-20 w-max max-w-56 -translate-x-1/2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
+            className="pointer-events-none absolute z-20 w-max max-w-56 -translate-x-1/2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs shadow-lg"
             style={style}
         >
             {children}
@@ -97,7 +99,7 @@ export function RevenueShareBar({ metodos }) {
                                 opacity: hover && hover !== b.id ? 0.55 : 1,
                             }}
                             onMouseEnter={() => setHover(b.id)}
-                            aria-label={`${b.label}: ${b.share.toFixed(1)}% do faturamento`}
+                            aria-label={`${b.label}: ${formatPercent(b.share)} do faturamento`}
                         >
                             {b.share >= 9 && `${Math.round(b.share)}%`}
                         </div>
@@ -105,14 +107,14 @@ export function RevenueShareBar({ metodos }) {
                 </div>
                 {hovered && (
                     <Tooltip style={{ left: `${Math.min(85, Math.max(15, hovered.center))}%`, bottom: "calc(100% + 8px)" }}>
-                        <p className="flex items-center gap-1.5 font-semibold text-slate-800">
+                        <p className="flex items-center gap-1.5 font-semibold text-stone-800">
                             <span className="h-2 w-2 rounded-xs" style={{ backgroundColor: hovered.color }} />
                             {hovered.label}
                         </p>
-                        <p className="mt-0.5 text-slate-600">
-                            {currency.format(hovered.total)} · {hovered.share.toFixed(1)}%
+                        <p className="mt-0.5 text-stone-600">
+                            {currency.format(hovered.total)} · {formatPercent(hovered.share)}
                         </p>
-                        <p className="text-slate-500">
+                        <p className="text-stone-500">
                             {hovered.pedidos} {hovered.pedidos === 1 ? "pedido" : "pedidos"}
                         </p>
                     </Tooltip>
@@ -217,7 +219,7 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <Legend methods={methods} />
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium">
+                <div className="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5 text-xs font-medium">
                     {[
                         { id: "pedidos", label: "Pedidos" },
                         { id: "total", label: "Valor (R$)" },
@@ -228,8 +230,8 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
                             onClick={() => setMeasure(opt.id)}
                             aria-pressed={measure === opt.id}
                             className={`rounded-md px-3 py-1 transition-colors ${measure === opt.id
-                                ? "bg-white text-slate-900 shadow-sm"
-                                : "text-slate-500 hover:text-slate-800"
+                                ? "bg-white text-stone-900 shadow-sm"
+                                : "text-stone-500 hover:text-stone-800"
                                 }`}
                         >
                             {opt.label}
@@ -240,7 +242,7 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
 
             <div className="flex gap-2">
                 {/* Eixo Y */}
-                <div className="relative h-56 w-14 shrink-0 text-right text-[11px] tabular-nums text-slate-500">
+                <div className="relative h-56 w-14 shrink-0 text-right text-[11px] tabular-nums text-stone-500">
                     {ticks.map((t) => (
                         <span
                             key={t}
@@ -259,7 +261,7 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
                         {ticks.map((t) => (
                             <div
                                 key={t}
-                                className={`absolute inset-x-0 h-px ${t === 0 ? "bg-slate-300" : "bg-slate-100"}`}
+                                className={`absolute inset-x-0 h-px ${t === 0 ? "bg-stone-300" : "bg-stone-100"}`}
                                 style={{ bottom: `${(t / top) * 100}%` }}
                             />
                         ))}
@@ -272,7 +274,7 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
                                 return (
                                     <div
                                         key={p.key}
-                                        className={`relative flex h-full min-w-0 flex-1 items-end justify-center ${hoverIndex === i ? "bg-slate-100/70" : ""}`}
+                                        className={`relative flex h-full min-w-0 flex-1 items-end justify-center ${hoverIndex === i ? "bg-stone-100/70" : ""}`}
                                         onMouseEnter={() => setHoverIndex(i)}
                                     >
                                         <div
@@ -304,7 +306,7 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
                                     top: 0,
                                 }}
                             >
-                                <p className="font-semibold text-slate-800">
+                                <p className="font-semibold text-stone-800">
                                     {byMonth ? hovered.label : `Dia ${hovered.label}`}
                                 </p>
                                 <ul className="mt-1 space-y-0.5">
@@ -312,17 +314,17 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
                                         const v = hovered.valores[m.id]?.[measure] || 0;
                                         if (!v) return null;
                                         return (
-                                            <li key={m.id} className="flex items-center justify-between gap-4 text-slate-600">
+                                            <li key={m.id} className="flex items-center justify-between gap-4 text-stone-600">
                                                 <span className="flex items-center gap-1.5">
                                                     <span className="h-2 w-2 rounded-xs" style={{ backgroundColor: m.color }} />
                                                     {m.label}
                                                 </span>
-                                                <span className="tabular-nums text-slate-800">{fmt(v)}</span>
+                                                <span className="tabular-nums text-stone-800">{fmt(v)}</span>
                                             </li>
                                         );
                                     })}
                                 </ul>
-                                <p className="mt-1 flex justify-between gap-4 border-t border-slate-100 pt-1 font-semibold text-slate-800">
+                                <p className="mt-1 flex justify-between gap-4 border-t border-stone-100 pt-1 font-semibold text-stone-800">
                                     <span>Total</span>
                                     <span className="tabular-nums">{fmt(totals[hoverIndex])}</span>
                                 </p>
@@ -331,7 +333,7 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
                     </div>
 
                     {/* Eixo X */}
-                    <div className="mt-1.5 flex text-[11px] text-slate-500">
+                    <div className="mt-1.5 flex text-[11px] text-stone-500">
                         {periods.map((p, i) => (
                             <span key={p.key} className="min-w-0 flex-1 text-center">
                                 {i % labelEvery === 0 ? p.label : ""}
@@ -342,7 +344,7 @@ export function DailyPaymentsChart({ porDia, startDate, endDate }) {
             </div>
 
             {byMonth && (
-                <p className="text-xs text-slate-400">Período longo: valores agrupados por mês.</p>
+                <p className="text-xs text-stone-400">Período longo: valores agrupados por mês.</p>
             )}
         </div>
     );

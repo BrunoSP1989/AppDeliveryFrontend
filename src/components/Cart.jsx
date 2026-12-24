@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import api from '../lib/api';
+import { formatBRL } from '../lib/formato';
 
 const LIMITE_OBSERVACAO = 300;
 
@@ -11,9 +12,6 @@ const PAYMENT_LABELS = {
     TICKET: 'Ticket',
     PIX: 'PIX'
 };
-
-const formatBRL = (valor) =>
-    (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 // Aceita "50", "50,00" ou "50.00"
 const parseValor = (texto) => {
@@ -167,14 +165,14 @@ export default function Cart({
             {/* Botão Flutuante do Carrinho */}
             <button
                 onClick={() => { setIsOpen(true); setStep('cart'); setConfirmedOrder(null); }}
-                className="fixed bottom-6 right-6 z-50 bg-cyan-600 text-white p-4 rounded-full shadow-lg hover:bg-cyan-700 transition-all flex items-center justify-center group"
+                className="fixed bottom-6 right-6 z-50 bg-marca text-white p-4 rounded-full shadow-lg hover:bg-marca-escura transition-all flex items-center justify-center group"
                 aria-label="Abrir Carrinho"
             >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
                 {totalItems > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-emerald-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
+                    <span className="absolute -top-1 -right-1 bg-destaque text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
                         {totalItems}
                     </span>
                 )}
@@ -182,17 +180,17 @@ export default function Cart({
 
             {/* Modal / Drawer - Alterado para centralizar */}
             {isOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs transition-opacity">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-xs transition-opacity">
                     <div className="w-full max-w-md bg-white rounded-2xl max-h-[90vh] shadow-2xl flex flex-col p-6 overflow-y-auto animate-in fade-in zoom-in-95 duration-300">
 
                         <div>
-                            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                            <div className="flex items-center justify-between pb-4 border-b border-stone-100">
                                 <div className="flex items-center gap-2">
-                                    <h2 className="text-lg font-bold text-slate-900">
+                                    <h2 className="text-lg font-bold text-stone-900">
                                         {confirmedOrder ? 'Pedido enviado' : step === 'cart' ? 'Seu Carrinho' : 'Finalizar Pedido'}
                                     </h2>
                                     {step === 'cart' && !confirmedOrder && (
-                                        <span className="bg-cyan-50 text-cyan-700 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-cyan-100">
+                                        <span className="bg-marca-clara text-marca text-xs font-semibold px-2.5 py-0.5 rounded-full border border-marca/20">
                                             {totalItems} {totalItems === 1 ? 'item' : 'itens'}
                                         </span>
                                     )}
@@ -200,7 +198,7 @@ export default function Cart({
                                 <button
                                     onClick={closeModal}
                                     aria-label="Fechar"
-                                    className="p-2 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+                                    className="p-2 text-stone-400 hover:text-stone-700 rounded-lg transition-colors"
                                 >
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -217,50 +215,50 @@ export default function Cart({
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                                             </svg>
                                         </div>
-                                        <p className="text-sm font-medium text-slate-500">
+                                        <p className="text-sm font-medium text-stone-500">
                                             {storeName ? `${storeName} recebeu seu pedido` : 'A loja recebeu seu pedido'}
                                         </p>
                                         {confirmedOrder.numeroPedido != null && (
-                                            <p className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                                            <p className="text-3xl font-extrabold text-stone-900 tracking-tight">
                                                 Pedido #{confirmedOrder.numeroPedido}
                                             </p>
                                         )}
-                                        <p className="text-xs text-slate-500">
+                                        <p className="text-xs text-stone-500">
                                             Guarde este número para falar com a loja sobre o seu pedido.
                                         </p>
                                     </div>
 
-                                    <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-1.5 text-xs">
+                                    <div className="rounded-xl bg-stone-50 border border-stone-100 p-4 space-y-1.5 text-xs">
                                         {(confirmedOrder.items || []).map((item) => (
-                                            <div key={item.idProduto} className="flex justify-between gap-2 text-slate-700">
+                                            <div key={item.idProduto} className="flex justify-between gap-2 text-stone-700">
                                                 <span className="truncate">{item.quantidade}x {item.descricao}</span>
                                                 <span className="shrink-0">{formatBRL(item.precoVenda * item.quantidade)}</span>
                                             </div>
                                         ))}
-                                        <div className="border-t border-slate-200 pt-1.5 mt-1.5 flex justify-between text-slate-500">
+                                        <div className="border-t border-stone-200 pt-1.5 mt-1.5 flex justify-between text-stone-500">
                                             <span>Subtotal</span>
                                             <span>{formatBRL(confirmedOrder.subtotal)}</span>
                                         </div>
-                                        <div className="flex justify-between text-slate-500">
+                                        <div className="flex justify-between text-stone-500">
                                             <span>Taxa de entrega</span>
                                             <span>{confirmedOrder.taxaEntrega > 0 ? formatBRL(confirmedOrder.taxaEntrega) : 'Grátis'}</span>
                                         </div>
-                                        <div className="flex justify-between text-sm font-bold text-slate-900">
+                                        <div className="flex justify-between text-sm font-bold text-stone-900">
                                             <span>Total</span>
                                             <span>{formatBRL(confirmedOrder.total)}</span>
                                         </div>
-                                        <div className="flex justify-between text-slate-600 pt-1">
+                                        <div className="flex justify-between text-stone-600 pt-1">
                                             <span>Pagamento na entrega</span>
                                             <span className="font-semibold">{PAYMENT_LABELS[confirmedOrder.PaymentMethod] || confirmedOrder.PaymentMethod}</span>
                                         </div>
                                         {confirmedOrder.trocoPara != null && (
-                                            <div className="flex justify-between text-slate-600">
+                                            <div className="flex justify-between text-stone-600">
                                                 <span>Troco para {formatBRL(confirmedOrder.trocoPara)}</span>
                                                 <span className="font-semibold">{formatBRL(confirmedOrder.trocoPara - confirmedOrder.total)}</span>
                                             </div>
                                         )}
                                         {confirmedOrder.observacao && (
-                                            <p className="text-slate-600 pt-1">
+                                            <p className="text-stone-600 pt-1">
                                                 <span className="font-semibold">Observação:</span> {confirmedOrder.observacao}
                                             </p>
                                         )}
@@ -280,7 +278,7 @@ export default function Cart({
                                         <button
                                             type="button"
                                             onClick={closeModal}
-                                            className="w-full py-2.5 bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-200 transition-colors"
+                                            className="w-full py-2.5 bg-stone-100 text-stone-700 font-semibold text-sm rounded-xl hover:bg-stone-200 transition-colors"
                                         >
                                             Fechar
                                         </button>
@@ -292,56 +290,56 @@ export default function Cart({
                             {step === 'cart' && !confirmedOrder && (
                                 <div className="py-4 space-y-4 max-h-[50vh] overflow-y-auto">
                                     {cartItems.length === 0 ? (
-                                        <div className="py-12 text-center text-slate-400 space-y-3">
-                                            <div className="w-16 h-16 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center text-slate-300 mx-auto">
+                                        <div className="py-12 text-center text-stone-400 space-y-3">
+                                            <div className="w-16 h-16 bg-stone-50 border border-stone-100 rounded-2xl flex items-center justify-center text-stone-300 mx-auto">
                                                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                                                 </svg>
                                             </div>
-                                            <p className="text-sm font-medium text-slate-500">Seu carrinho está vazio.</p>
+                                            <p className="text-sm font-medium text-stone-500">Seu carrinho está vazio.</p>
                                         </div>
                                     ) : (
                                         cartItems.map((item) => (
-                                            <div key={item._id || item.id} className="flex items-center justify-between gap-3 p-3 bg-slate-50/75 border border-slate-100 rounded-xl">
+                                            <div key={item._id || item.id} className="flex items-center justify-between gap-3 p-3 bg-stone-50/75 border border-stone-100 rounded-xl">
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="w-12 h-12 bg-white border border-slate-200/80 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+                                                    <div className="w-12 h-12 bg-white border border-stone-200/80 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
                                                         {item.fotoUrl ? (
                                                             <img src={item.fotoUrl} alt={item.descricao} className="w-full h-full object-cover" />
                                                         ) : (
-                                                            <svg className="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <svg className="w-6 h-6 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                                             </svg>
                                                         )}
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <h4 className="text-xs font-semibold text-slate-800 truncate">{item.descricao}</h4>
-                                                        <p className="text-xs font-bold text-cyan-700 mt-0.5">
-                                                            R$ {Number(item.precoVenda || 0).toFixed(2)}
+                                                        <h4 className="text-xs font-semibold text-stone-800 truncate">{item.descricao}</h4>
+                                                        <p className="text-xs font-bold text-texto mt-0.5">
+                                                            {formatBRL(item.precoVenda)}
                                                         </p>
                                                     </div>
                                                 </div>
 
                                                 <div className="flex items-center gap-2 shrink-0">
-                                                    <div className="flex items-center border border-slate-200 bg-white rounded-lg overflow-hidden shadow-2xs">
+                                                    <div className="flex items-center border border-stone-200 bg-white rounded-lg overflow-hidden shadow-2xs">
                                                         <button
                                                             onClick={() => onUpdateQuantity(item._id || item.id, (item.quantity || 1) - 1)}
-                                                            className="px-2 py-1 text-slate-600 hover:bg-slate-50 text-xs font-bold"
+                                                            className="px-2 py-1 text-stone-600 hover:bg-stone-50 text-xs font-bold"
                                                         >
                                                             -
                                                         </button>
-                                                        <span className="px-2 py-1 text-xs font-semibold text-slate-800 min-w-[24px] text-center">
+                                                        <span className="px-2 py-1 text-xs font-semibold text-stone-800 min-w-[24px] text-center">
                                                             {item.quantity || 1}
                                                         </span>
                                                         <button
                                                             onClick={() => onUpdateQuantity(item._id || item.id, (item.quantity || 1) + 1)}
-                                                            className="px-2 py-1 text-slate-600 hover:bg-slate-50 text-xs font-bold"
+                                                            className="px-2 py-1 text-stone-600 hover:bg-stone-50 text-xs font-bold"
                                                         >
                                                             +
                                                         </button>
                                                     </div>
                                                     <button
                                                         onClick={() => onRemoveItem(item._id || item.id)}
-                                                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"
+                                                        className="p-1.5 text-stone-400 hover:text-rose-600 rounded-lg"
                                                     >
                                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -358,7 +356,7 @@ export default function Cart({
                             {step === 'checkout' && !confirmedOrder && (
                                 <form onSubmit={handleCheckoutSubmit} id="checkout-form" className="py-4 space-y-3">
                                     <div>
-                                        <label className="block text-xs font-semibold text-slate-600 mb-1">Nome Completo</label>
+                                        <label className="block text-xs font-semibold text-stone-600 mb-1">Nome Completo</label>
                                         <input
                                             type="text"
                                             name="nome"
@@ -366,12 +364,12 @@ export default function Cart({
                                             value={client.nome}
                                             onChange={handleInputChange}
                                             placeholder="Seu nome"
-                                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                            className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                         />
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-semibold text-slate-600 mb-1">Telefone / WhatsApp</label>
+                                        <label className="block text-xs font-semibold text-stone-600 mb-1">Telefone / WhatsApp</label>
                                         <input
                                             type="text"
                                             name="telefone"
@@ -379,13 +377,13 @@ export default function Cart({
                                             value={client.telefone}
                                             onChange={handleInputChange}
                                             placeholder="(00) 00000-0000"
-                                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                            className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                         />
                                     </div>
 
                                     <div className="grid grid-cols-3 gap-2">
                                         <div className="col-span-2">
-                                            <label className="block text-xs font-semibold text-slate-600 mb-1">Endereço (Rua)</label>
+                                            <label className="block text-xs font-semibold text-stone-600 mb-1">Endereço (Rua)</label>
                                             <input
                                                 type="text"
                                                 name="endereco"
@@ -393,11 +391,11 @@ export default function Cart({
                                                 value={client.endereco}
                                                 onChange={handleInputChange}
                                                 placeholder="Nome da rua"
-                                                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-semibold text-slate-600 mb-1">Número</label>
+                                            <label className="block text-xs font-semibold text-stone-600 mb-1">Número</label>
                                             <input
                                                 type="text"
                                                 name="numero"
@@ -405,14 +403,14 @@ export default function Cart({
                                                 value={client.numero}
                                                 onChange={handleInputChange}
                                                 placeholder="Nº"
-                                                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                             />
                                         </div>
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-2">
                                         <div>
-                                            <label className="block text-xs font-semibold text-slate-600 mb-1">Bairro</label>
+                                            <label className="block text-xs font-semibold text-stone-600 mb-1">Bairro</label>
                                             <input
                                                 type="text"
                                                 name="bairro"
@@ -420,25 +418,25 @@ export default function Cart({
                                                 value={client.bairro}
                                                 onChange={handleInputChange}
                                                 placeholder="Bairro"
-                                                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-semibold text-slate-600 mb-1">CEP</label>
+                                            <label className="block text-xs font-semibold text-stone-600 mb-1">CEP</label>
                                             <input
                                                 type="text"
                                                 name="cep"
                                                 value={client.cep}
                                                 onChange={handleInputChange}
                                                 placeholder="00000-000"
-                                                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                             />
                                         </div>
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-2">
                                         <div>
-                                            <label className="block text-xs font-semibold text-slate-600 mb-1">Cidade</label>
+                                            <label className="block text-xs font-semibold text-stone-600 mb-1">Cidade</label>
                                             <input
                                                 type="text"
                                                 name="cidade"
@@ -446,11 +444,11 @@ export default function Cart({
                                                 value={client.cidade}
                                                 onChange={handleInputChange}
                                                 placeholder="Cidade"
-                                                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+                                            <label className="block text-xs font-semibold text-stone-600 mb-1">Estado</label>
                                             <input
                                                 type="text"
                                                 name="estado"
@@ -458,18 +456,18 @@ export default function Cart({
                                                 value={client.estado}
                                                 onChange={handleInputChange}
                                                 placeholder="UF"
-                                                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                             />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-semibold text-slate-600 mb-1">Forma de Pagamento</label>
+                                        <label className="block text-xs font-semibold text-stone-600 mb-1">Forma de Pagamento</label>
                                         <select
                                             name="PaymentMethod"
                                             value={paymentMethod}
                                             onChange={(e) => setPaymentMethod(e.target.value)}
-                                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                            className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                         >
                                             <option value="DINHEIRO">Dinheiro</option>
                                             <option value="CARTAO_CREDITO">Cartão de Crédito</option>
@@ -481,8 +479,8 @@ export default function Cart({
 
                                     {paymentMethod === 'DINHEIRO' && (
                                         <div>
-                                            <label className="block text-xs font-semibold text-slate-600 mb-1">
-                                                Troco para quanto? <span className="font-normal text-slate-400">(deixe em branco se não precisar)</span>
+                                            <label className="block text-xs font-semibold text-stone-600 mb-1">
+                                                Troco para quanto? <span className="font-normal text-stone-400">(deixe em branco se não precisar)</span>
                                             </label>
                                             <input
                                                 type="text"
@@ -491,14 +489,14 @@ export default function Cart({
                                                 value={trocoPara}
                                                 onChange={(e) => setTrocoPara(e.target.value)}
                                                 placeholder={`Ex.: ${formatBRL(Math.ceil(orderTotal / 10) * 10 || 50)}`}
-                                                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none"
+                                                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none"
                                             />
                                         </div>
                                     )}
 
                                     <div>
-                                        <label className="block text-xs font-semibold text-slate-600 mb-1">
-                                            Observação <span className="font-normal text-slate-400">(opcional)</span>
+                                        <label className="block text-xs font-semibold text-stone-600 mb-1">
+                                            Observação <span className="font-normal text-stone-400">(opcional)</span>
                                         </label>
                                         <textarea
                                             name="observacao"
@@ -507,7 +505,7 @@ export default function Cart({
                                             value={observacao}
                                             onChange={(e) => setObservacao(e.target.value)}
                                             placeholder="Ex.: sem cebola, portão azul, ponto de referência..."
-                                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-400 focus:bg-white outline-none resize-none"
+                                            className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-marca/30 focus:bg-white outline-none resize-none"
                                         />
                                     </div>
                                 </form>
@@ -516,9 +514,9 @@ export default function Cart({
 
                         {/* Rodapé / Botões */}
                         {!confirmedOrder && (
-                            <div className="pt-4 mt-auto border-t border-slate-100 space-y-3 shrink-0">
+                            <div className="pt-4 mt-auto border-t border-stone-100 space-y-3 shrink-0">
                                 {cartItems.length > 0 && (
-                                    <div className="space-y-1 text-xs text-slate-500">
+                                    <div className="space-y-1 text-xs text-stone-500">
                                         <div className="flex items-center justify-between">
                                             <span>Subtotal</span>
                                             <span>{formatBRL(cartTotal)}</span>
@@ -530,8 +528,8 @@ export default function Cart({
                                     </div>
                                 )}
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium text-slate-500">Total:</span>
-                                    <span className="text-lg font-extrabold text-slate-900">
+                                    <span className="text-sm font-medium text-stone-500">Total:</span>
+                                    <span className="text-lg font-extrabold text-stone-900">
                                         {formatBRL(orderTotal)}
                                     </span>
                                 </div>
@@ -546,7 +544,7 @@ export default function Cart({
                                         <button
                                             onClick={() => setStep('checkout')}
                                             disabled={cartItems.length === 0 || !isStoreOpen}
-                                            className="w-full py-3 bg-emerald-600 text-white font-semibold text-sm rounded-xl hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm flex items-center justify-center gap-2"
+                                            className="w-full py-3 bg-marca text-white font-semibold text-sm rounded-xl hover:bg-marca-escura disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm flex items-center justify-center gap-2"
                                         >
                                             Continuar para Dados
                                         </button>
@@ -556,7 +554,7 @@ export default function Cart({
                                         <button
                                             type="button"
                                             onClick={() => setStep('cart')}
-                                            className="w-1/3 py-2.5 bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl hover:bg-slate-200 transition-colors"
+                                            className="w-1/3 py-2.5 bg-stone-100 text-stone-700 font-semibold text-xs rounded-xl hover:bg-stone-200 transition-colors"
                                         >
                                             Voltar
                                         </button>
@@ -564,7 +562,7 @@ export default function Cart({
                                             type="submit"
                                             form="checkout-form"
                                             disabled={loading}
-                                            className="w-2/3 py-2.5 bg-emerald-600 text-white font-semibold text-xs rounded-xl hover:bg-emerald-700 disabled:opacity-40 transition-all shadow-sm flex items-center justify-center gap-2"
+                                            className="w-2/3 py-2.5 bg-marca text-white font-semibold text-xs rounded-xl hover:bg-marca-escura disabled:opacity-40 transition-all shadow-sm flex items-center justify-center gap-2"
                                         >
                                             {loading ? 'Enviando...' : 'Confirmar Pedido'}
                                         </button>

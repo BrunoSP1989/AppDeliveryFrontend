@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+/* Paleta do site. Para trocar as cores, mude só aqui.
+   Uso nas telas: bg-marca, text-marca, border-marca, bg-destaque...
+   Verde, amarelo, azul e vermelho ficam para situação (aberto, pendente, em rota, erro). */
+@theme {
+  --color-marca: #0f766e;        /* botões principais, links e carrinho */
+  --color-marca-escura: #115e59; /* botão com o mouse em cima */
+  --color-marca-clara: #f0fdfa;  /* fundo suave de selos e ícones */
+  --color-marca-suave: #5eead4;  /* a marca sobre fundo escuro */
+  --color-destaque: #b45309;     /* detalhes, com moderação */
+  --color-fundo: #fafaf9;        /* fundo das páginas */
+  --color-texto: #1c1917;        /* texto principal */
+}

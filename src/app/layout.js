@@ -25,7 +25,7 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-fundo text-texto">
         <AuthProvider>{children}</AuthProvider>
         <ToastContainer position="top-right" autoClose={3000} />
       </body>

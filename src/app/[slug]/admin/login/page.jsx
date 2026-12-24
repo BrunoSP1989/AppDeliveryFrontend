@@ -36,20 +36,20 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 space-y-8 border border-slate-100">
+        <div className="min-h-screen flex items-center justify-center bg-fundo px-4">
+            <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 space-y-8 border border-stone-100">
                 <div className="text-center space-y-2">
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                    <h1 className="text-2xl font-bold tracking-tight text-stone-900">
                         Acesso Administrativo
                     </h1>
-                    <p className="text-sm text-slate-500">
-                        Gerenciando a loja <span className="font-semibold text-indigo-600">{storeName || 'Desconhecida'}</span>
+                    <p className="text-sm text-stone-500">
+                        Gerenciando a loja <span className="font-semibold text-marca">{storeName || 'Desconhecida'}</span>
                     </p>
                 </div>
 
                 <form onSubmit={handleLogin} className="space-y-5">
                     <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700" htmlFor="email">
+                        <label className="text-sm font-medium text-stone-700" htmlFor="email">
                             E-mail
                         </label>
                         <input
@@ -59,12 +59,12 @@ export default function LoginPage() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 outline-none transition-all text-slate-900"
+                            className="w-full border border-stone-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-marca/30 focus:border-marca outline-none transition-all text-stone-900"
                         />
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700" htmlFor="password">
+                        <label className="text-sm font-medium text-stone-700" htmlFor="password">
                             Senha
                         </label>
                         <input
@@ -74,14 +74,14 @@ export default function LoginPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
-                            className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 outline-none transition-all text-slate-900"
+                            className="w-full border border-stone-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-marca/30 focus:border-marca outline-none transition-all text-stone-900"
                         />
                     </div>
 
                     <button
                         type="submit"
                         disabled={isLoading}
-                        className="w-full bg-indigo-600 text-white font-medium py-2.5 rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+                        className="w-full bg-marca text-white font-medium py-2.5 rounded-lg hover:bg-marca-escura focus:ring-4 focus:ring-marca/30 transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-2"
                     >
                         {isLoading ? 'Autenticando...' : 'Entrar no Painel'}
                     </button>

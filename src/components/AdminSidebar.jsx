@@ -44,7 +44,7 @@ function StoreLogo({ logoUrl, storeName, size }) {
 
     return (
         <div
-            className={`flex shrink-0 items-center justify-center bg-linear-to-br from-blue-500 to-indigo-600 font-bold text-white shadow-lg shadow-blue-900/40 ring-1 ring-white/15 ${box} ${size === "lg" ? "text-3xl" : "text-sm"}`}
+            className={`flex shrink-0 items-center justify-center bg-marca font-bold text-white shadow-lg shadow-black/20 ring-1 ring-white/15 ${box} ${size === "lg" ? "text-3xl" : "text-sm"}`}
         >
             {(storeName || "L").charAt(0).toUpperCase()}
         </div>
@@ -57,10 +57,10 @@ function StoreStatus({ isStoreActive }) {
         <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${isStoreActive
                 ? "bg-emerald-500/10 text-emerald-300 ring-emerald-400/25"
-                : "bg-white/5 text-slate-300 ring-white/15"
+                : "bg-white/5 text-stone-300 ring-white/15"
                 }`}
         >
-            <span className={`h-1.5 w-1.5 rounded-full ${isStoreActive ? "bg-emerald-400" : "bg-slate-400"}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${isStoreActive ? "bg-emerald-400" : "bg-stone-400"}`} />
             {isStoreActive ? "Loja aberta" : "Loja fechada"}
         </span>
     );
@@ -83,16 +83,16 @@ function SidebarContent({ storeName, logoUrl, isStoreActive, items, active, onSe
     }
 
     return (
-        <div className="flex h-full flex-col bg-linear-to-b from-slate-700 via-slate-800 to-slate-800 text-slate-200">
+        <div className="flex h-full flex-col bg-stone-900 text-stone-200">
             {/* Marca / loja */}
             <div className="relative px-5 pb-6 pt-8">
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-blue-400/15 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-white/5 to-transparent" />
                 <div className="relative flex flex-col items-center text-center">
                     <StoreLogo logoUrl={logoUrl} storeName={storeName} size="lg" />
                     <p className="mt-4 w-full truncate text-base font-semibold text-white" title={storeName}>
                         {storeName}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-400">Painel administrativo</p>
+                    <p className="mt-0.5 text-xs text-stone-400">Painel administrativo</p>
                     <div className="mt-3">
                         <StoreStatus isStoreActive={isStoreActive} />
                     </div>
@@ -103,7 +103,7 @@ function SidebarContent({ storeName, logoUrl, isStoreActive, items, active, onSe
 
             {/* Navegação */}
             <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
-                <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+                <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-widest text-stone-400">
                     Gerenciar
                 </p>
                 {items.map((item) => {
@@ -115,17 +115,17 @@ function SidebarContent({ storeName, logoUrl, isStoreActive, items, active, onSe
                             aria-current={isActive ? "page" : undefined}
                             className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${isActive
                                 ? "bg-white/15 text-white shadow-inner shadow-white/5"
-                                : "text-slate-300 hover:bg-white/10 hover:text-white"
+                                : "text-stone-300 hover:bg-white/10 hover:text-white"
                                 }`}
                         >
                             {/* Marcador lateral do item ativo */}
                             <span
-                                className={`absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-blue-400 transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}
+                                className={`absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-marca-suave transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}
                             />
                             <span
                                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${isActive
-                                    ? "bg-blue-500 text-white shadow-md shadow-blue-900/50"
-                                    : "bg-white/8 text-slate-300 group-hover:bg-white/15 group-hover:text-white"
+                                    ? "bg-marca text-white shadow-md shadow-black/20"
+                                    : "bg-white/8 text-stone-300 group-hover:bg-white/15 group-hover:text-white"
                                     }`}
                             >
                                 <Icon name={item.icon} className="h-4.5 w-4.5" />
@@ -134,8 +134,8 @@ function SidebarContent({ storeName, logoUrl, isStoreActive, items, active, onSe
                             {typeof item.badge === "number" && item.badge > 0 && (
                                 <span
                                     className={`min-w-6 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold tabular-nums ${isActive
-                                        ? "bg-blue-500/25 text-blue-100"
-                                        : "bg-white/10 text-slate-200 group-hover:bg-white/15"
+                                        ? "bg-marca/40 text-white"
+                                        : "bg-white/10 text-stone-200 group-hover:bg-white/15"
                                         }`}
                                 >
                                     {item.badge}
@@ -150,7 +150,7 @@ function SidebarContent({ storeName, logoUrl, isStoreActive, items, active, onSe
             <div className="border-t border-white/10 p-3">
                 <button
                     onClick={handleLogout}
-                    className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-rose-500/10 hover:text-rose-300"
+                    className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-300 transition-colors hover:bg-rose-500/10 hover:text-rose-300"
                 >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/8 transition-colors group-hover:bg-rose-500/15">
                         <Icon name="sair" className="h-4.5 w-4.5" />
@@ -175,19 +175,19 @@ export default function AdminSidebar({ storeName, logoUrl, isStoreActive, items,
     return (
         <>
             {/* Desktop: fixa à esquerda */}
-            <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-slate-700 lg:block">
+            <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-stone-700 lg:block">
                 <SidebarContent {...contentProps} />
             </aside>
 
             {/* Mobile: barra superior */}
-            <div className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-slate-700 bg-slate-700 px-4 py-3 lg:hidden">
+            <div className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-stone-800 bg-stone-900 px-4 py-3 lg:hidden">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <StoreLogo logoUrl={logoUrl} storeName={storeName} size="sm" />
                     <p className="truncate text-sm font-semibold text-white">{storeName}</p>
                 </div>
                 <button
                     onClick={() => setOpen(true)}
-                    className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10"
+                    className="rounded-lg p-1.5 text-stone-200 hover:bg-white/10"
                     aria-label="Abrir menu"
                 >
                     <Icon name="menu" />
@@ -204,7 +204,7 @@ export default function AdminSidebar({ storeName, logoUrl, isStoreActive, items,
                     <div className="absolute inset-y-0 left-0 w-72 shadow-xl">
                         <button
                             onClick={() => setOpen(false)}
-                            className="absolute right-3 top-4 z-10 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                            className="absolute right-3 top-4 z-10 rounded-lg p-1 text-stone-400 hover:bg-white/10 hover:text-white"
                             aria-label="Fechar menu"
                         >
                             <Icon name="fechar" />

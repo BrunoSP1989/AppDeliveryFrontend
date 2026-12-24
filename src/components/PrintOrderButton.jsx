@@ -113,7 +113,7 @@ export default function PrintOrderButton({ order, motoboys = [], store }) {
             <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors"
                 title="Imprimir ou salvar cupom do pedido"
             >
                 <PrinterIcon className="w-4 h-4" />
@@ -123,24 +123,24 @@ export default function PrintOrderButton({ order, motoboys = [], store }) {
             {open &&
                 createPortal(
                     <div
-                        className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4"
+                        className="fixed inset-0 z-[9999] flex items-center justify-center bg-stone-900/60 p-4"
                         onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}
                     >
                         <div className="flex max-h-[95vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
                             {/* Cabeçalho do modal */}
-                            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+                            <div className="flex items-center justify-between border-b border-stone-200 px-5 py-3">
                                 <div>
-                                    <h2 className="text-sm font-bold text-slate-800">
+                                    <h2 className="text-sm font-bold text-stone-800">
                                         Cupom do pedido #{shortId}
                                     </h2>
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-stone-500">
                                         Pré-visualização da impressão ({PAPER_WIDTH_MM}mm)
                                     </p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setOpen(false)}
-                                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                                    className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100"
                                     aria-label="Fechar"
                                 >
                                     <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -150,7 +150,7 @@ export default function PrintOrderButton({ order, motoboys = [], store }) {
                             </div>
 
                             {/* Pré-visualização do cupom */}
-                            <div className="flex-1 overflow-y-auto bg-slate-100 px-4 py-6">
+                            <div className="flex-1 overflow-y-auto bg-stone-100 px-4 py-6">
                                 <style>{RECEIPT_CSS}</style>
                                 <div className="mx-auto w-fit shadow-md">
                                     <div ref={receiptRef} className="bg-white">
@@ -160,12 +160,12 @@ export default function PrintOrderButton({ order, motoboys = [], store }) {
                             </div>
 
                             {/* Ações */}
-                            <div className="flex gap-2 border-t border-slate-200 px-5 py-3">
+                            <div className="flex gap-2 border-t border-stone-200 px-5 py-3">
                                 <button
                                     type="button"
                                     onClick={handlePdf}
                                     disabled={!!busy}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
                                 >
                                     <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3M14 3H6a2 2 0 00-2 2v6h16V9l-6-6z" />
@@ -176,7 +176,7 @@ export default function PrintOrderButton({ order, motoboys = [], store }) {
                                     type="button"
                                     onClick={handlePrint}
                                     disabled={!!busy}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-marca px-4 py-2.5 text-sm font-semibold text-white hover:bg-marca-escura disabled:opacity-50"
                                 >
                                     <PrinterIcon className="h-4 w-4" />
                                     {busy === "print" ? "Imprimindo..." : "Imprimir"}
