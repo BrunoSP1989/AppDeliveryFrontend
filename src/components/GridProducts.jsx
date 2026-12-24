@@ -1,4 +1,5 @@
 import { formatBRL } from '../lib/formato';
+import ProductPhoto from './ProductPhoto';
 
 export default function GridProducts({
     products,
@@ -87,9 +88,7 @@ export default function GridProducts({
                                             Inativo
                                         </span>
                                     )}
-                                    {product.fotoUrl ? (
-                                        <img src={product.fotoUrl} alt={product.descricao} className="w-full h-full object-cover rounded-xl" />
-                                    ) : (
+                                    <ProductPhoto src={product.fotoUrl} alt={product.descricao} className="w-full h-full object-cover rounded-xl">
                                         <div className="flex items-center gap-3 p-4">
                                             <div className="w-12 h-12 rounded-xl bg-white border border-stone-200 shadow-sm flex items-center justify-center text-marca shrink-0">
                                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -101,7 +100,7 @@ export default function GridProducts({
                                                 Sem foto
                                             </span>
                                         </div>
-                                    )}
+                                    </ProductPhoto>
                                 </div>
                                 <h3 className="font-semibold text-stone-800 text-sm line-clamp-2 leading-snug">
                                     {product.descricao}

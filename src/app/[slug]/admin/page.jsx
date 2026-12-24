@@ -12,6 +12,7 @@ import PaymentMethodsReport from "../../../components/PaymentMethodsReport";
 import StoreMessageForm from "../../../components/StoreMessageForm";
 import api from "../../../lib/api";
 import { precoParaCampo } from "../../../lib/formato";
+import { reduzirImagem } from "../../../lib/imagem";
 import { useAuth } from '../../context/AuthContext';
 
 // Aviso de pedido novo
@@ -523,15 +524,23 @@ export default function AdminStorePage() {
         try {
             setUploading(true);
 
+            let foto;
+            try {
+                foto = await reduzirImagem(selectedFile);
+            } catch {
+                toast.error("Não foi possível ler esta imagem. Tente outra foto.");
+                return;
+            }
+
             const responseUrl = await api.post('/upload/presigned-url', {
                 idProduto: selectedProduct.idProduto || selectedProduct._id,
-                fileType: selectedFile.type
+                fileType: foto.type
             });
 
             const { uploadUrl, fileUrl } = responseUrl.data;
 
-            await axios.put(uploadUrl, selectedFile, {
-                headers: { "Content-Type": selectedFile.type }
+            await axios.put(uploadUrl, foto, {
+                headers: { "Content-Type": foto.type }
             });
 
             await api.patch('/photo', {
