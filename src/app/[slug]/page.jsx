@@ -207,6 +207,7 @@ export default function StorePage() {
                     setSearchInput={setSearchInput}
                     onAddToCart={handleAddToCart}
                     addDisabled={!store.active}
+                    requirePrice
                     buttonLabel={store.active ? "Adicionar" : "Loja fechada"}
                 />
 

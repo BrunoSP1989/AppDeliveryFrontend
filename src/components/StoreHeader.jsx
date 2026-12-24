@@ -107,7 +107,7 @@ export default function StoreHeader({ store }) {
                 </div>
 
                 {/* Informações */}
-                <div className="mt-6 grid grid-cols-1 gap-5 rounded-xl border border-slate-100 bg-slate-50/70 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-6 grid grid-cols-1 gap-5 rounded-xl border border-slate-100 bg-slate-50/70 p-5 sm:grid-cols-2">
                     {/* Horário */}
                     <div className="flex min-w-0 items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 ring-1 ring-slate-200">
@@ -122,25 +122,6 @@ export default function StoreHeader({ store }) {
                             </span>
                         </span>
                     </div>
-
-                    {/* E-mail */}
-                    <a
-                        href={store?.email ? `mailto:${store.email}` : undefined}
-                        title={store?.email}
-                        className="group -m-2 flex min-w-0 items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white"
-                    >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 ring-1 ring-slate-200 transition-colors group-hover:bg-teal-50 group-hover:ring-teal-200">
-                            <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                            </svg>
-                        </span>
-                        <span className="min-w-0">
-                            <span className="block text-[11px] font-medium uppercase tracking-wider text-slate-400">E-mail</span>
-                            <span className="block truncate text-sm font-medium text-slate-700 group-hover:text-slate-900">
-                                {store?.email || 'Não informado'}
-                            </span>
-                        </span>
-                    </a>
 
                     {/* Endereço */}
                     <a

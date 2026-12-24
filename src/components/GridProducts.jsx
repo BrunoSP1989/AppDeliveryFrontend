@@ -12,6 +12,8 @@ export default function GridProducts({
     onAddToCart,
     buttonLabel = "Adicionar",
     addDisabled = false,
+    // Vitrine: bloqueia produto sem preço. No painel o botão continua ativo, para corrigir o preço
+    requirePrice = false,
     showStock = false
 }) {
     return (
@@ -64,7 +66,11 @@ export default function GridProducts({
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {products.map((product) => (
+                    {products.map((product) => {
+                        const temPreco = Number(product.precoVenda) > 0;
+                        const semPreco = requirePrice && !temPreco;
+
+                        return (
                         <div
                             key={product._id || product.id}
                             className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
@@ -110,14 +116,15 @@ export default function GridProducts({
                                 </div>
                                 <button
                                     onClick={() => onAddToCart && onAddToCart(product)}
-                                    disabled={addDisabled}
+                                    disabled={addDisabled || semPreco}
                                     className="px-3 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-lg hover:bg-slate-800 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-900"
                                 >
                                     {buttonLabel}
                                 </button>
                             </div>
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
 
