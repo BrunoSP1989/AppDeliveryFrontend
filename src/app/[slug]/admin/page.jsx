@@ -57,6 +57,7 @@ export default function AdminStorePage() {
     const [uploading, setUploading] = useState(false);
     const [priceStockForm, setPriceStockForm] = useState({ precoCusto: "", precoVenda: "", estoque: "" });
     const [savingPriceStock, setSavingPriceStock] = useState(false);
+    const [savingProductStatus, setSavingProductStatus] = useState(false);
     const [orders, setOrders] = useState([]);
     const [loadingOrders, setLoadingOrders] = useState(false);
     const [ordersPage, setOrdersPage] = useState(1);
@@ -483,6 +484,28 @@ export default function AdminStorePage() {
         }
     }
 
+    // Ativa ou desativa o produto aberto no modal
+    async function handleToggleProductStatus() {
+        const productId = selectedProduct._id;
+        const newActive = !selectedProduct.active;
+
+        try {
+            setSavingProductStatus(true);
+            await api.patch(`/products/${productId}/active`, { active: newActive });
+
+            // Atualiza o produto na lista e no modal
+            const atualizar = (p) => (p?._id === productId ? { ...p, active: newActive } : p);
+            setProducts((prev) => prev.map(atualizar));
+            setSelectedProduct(atualizar);
+
+            toast.success(newActive ? "Produto ativado! Ele voltou para a vitrine." : "Produto desativado. Ele saiu da vitrine.");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Erro ao alterar o produto.");
+        } finally {
+            setSavingProductStatus(false);
+        }
+    }
+
     async function handleUploadPhoto(e) {
         e.preventDefault();
         if (!selectedFile) {
@@ -701,6 +724,7 @@ export default function AdminStorePage() {
                             onAddToCart={openProductModal}
                             buttonLabel="Editar"
                             showStock
+                            showStatus
                         />
                     )}
 
@@ -1035,6 +1059,24 @@ export default function AdminStorePage() {
                                     <p className="text-slate-700 text-sm">
                                         {selectedProduct.description || "Nenhuma descrição disponível."}
                                     </p>
+                                </div>
+                                <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
+                                    <div>
+                                        <h3 className="text-sm font-bold text-slate-800">
+                                            {selectedProduct.active ? "Produto ativo" : "Produto inativo"}
+                                        </h3>
+                                        <p className="text-xs text-slate-500">
+                                            {selectedProduct.active ? "Aparece na vitrine." : "Não aparece na vitrine."}
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleToggleProductStatus}
+                                        disabled={savingProductStatus}
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed ${selectedProduct.active ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"}`}
+                                    >
+                                        {savingProductStatus ? "Salvando..." : selectedProduct.active ? "Desativar" : "Ativar"}
+                                    </button>
                                 </div>
                                 <div className="border-t border-slate-200 pt-4">
                                     <h3 className="text-sm font-bold text-slate-800 mb-3">Preço e Estoque</h3>

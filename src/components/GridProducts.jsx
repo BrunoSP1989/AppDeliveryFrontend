@@ -14,7 +14,9 @@ export default function GridProducts({
     addDisabled = false,
     // Vitrine: bloqueia produto sem preço. No painel o botão continua ativo, para corrigir o preço
     requirePrice = false,
-    showStock = false
+    showStock = false,
+    // Painel: mostra o selo "Inativo"
+    showStatus = false
 }) {
     return (
         <section className="bg-white border border-slate-200/85 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
@@ -69,6 +71,7 @@ export default function GridProducts({
                     {products.map((product) => {
                         const temPreco = Number(product.precoVenda) > 0;
                         const semPreco = requirePrice && !temPreco;
+                        const inativo = showStatus && !product.active;
 
                         return (
                         <div
@@ -76,7 +79,12 @@ export default function GridProducts({
                             className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
                         >
                             <div>
-                                <div className="w-full h-40 bg-slate-50 border border-slate-100 rounded-xl mb-4 flex items-center justify-center text-slate-400 group-hover:bg-slate-100/80 transition-colors overflow-hidden">
+                                <div className="relative w-full h-40 bg-slate-50 border border-slate-100 rounded-xl mb-4 flex items-center justify-center text-slate-400 group-hover:bg-slate-100/80 transition-colors overflow-hidden">
+                                    {inativo && (
+                                        <span className="absolute left-2 top-2 rounded-full bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white">
+                                            Inativo
+                                        </span>
+                                    )}
                                     {product.fotoUrl ? (
                                         <img src={product.fotoUrl} alt={product.descricao} className="w-full h-full object-cover rounded-xl" />
                                     ) : (
