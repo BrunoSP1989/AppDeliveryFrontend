@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 
 import StoreHeader from "../../components/StoreHeader";
 import StoreMessage from "../../components/StoreMessage";
+import StoreFooter from "../../components/StoreFooter";
 import FreeDeliveryBanner from "../../components/FreeDeliveryBanner";
 import GridProducts from "../../components/GridProducts";
 import Cart from "../../components/Cart";
@@ -192,42 +193,46 @@ export default function StorePage() {
     }
 
     return (
-        <main className="relative min-h-screen bg-fundo px-4 py-8 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-7xl space-y-6">
-                <StoreHeader store={store} />
-                <FreeDeliveryBanner store={store} />
-                <StoreMessage mensagem={store.mensagem} />
+        <>
+            <main className="relative flex-1 bg-fundo px-4 py-8 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl space-y-6">
+                    <StoreHeader store={store} />
+                    <FreeDeliveryBanner store={store} />
+                    <StoreMessage mensagem={store.mensagem} />
 
-                <GridProducts
-                    products={products}
-                    loading={loadingProducts}
-                    searchTerm={searchTerm}
-                    totalProducts={totalProducts}
-                    totalPages={totalPages}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    handleSearchSubmit={handleSearchSubmit}
-                    searchInput={searchInput}
-                    setSearchInput={setSearchInput}
-                    onAddToCart={handleAddToCart}
-                    addDisabled={!store.active}
-                    requirePrice
-                    buttonLabel={store.active ? "Adicionar" : "Loja fechada"}
-                />
+                    <GridProducts
+                        products={products}
+                        loading={loadingProducts}
+                        searchTerm={searchTerm}
+                        totalProducts={totalProducts}
+                        totalPages={totalPages}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        handleSearchSubmit={handleSearchSubmit}
+                        searchInput={searchInput}
+                        setSearchInput={setSearchInput}
+                        onAddToCart={handleAddToCart}
+                        addDisabled={!store.active}
+                        requirePrice
+                        buttonLabel={store.active ? "Adicionar" : "Loja fechada"}
+                    />
 
-                <Cart
-                    cartItems={cartItems}
-                    onUpdateQuantity={handleUpdateQuantity}
-                    onRemoveItem={handleRemoveItem}
-                    onClearCart={handleClearCart}
-                    storeId={store.id}
-                    isStoreOpen={store.active}
-                    storeName={store.fantasia}
-                    taxaEntregaLoja={store.taxaEntrega}
-                    entregaGratisAcima={store.entregaGratisAcima}
-                    storeWhatsapp={store.whatsapp}
-                />
-            </div>
-        </main>
+                    <Cart
+                        cartItems={cartItems}
+                        onUpdateQuantity={handleUpdateQuantity}
+                        onRemoveItem={handleRemoveItem}
+                        onClearCart={handleClearCart}
+                        storeId={store.id}
+                        isStoreOpen={store.active}
+                        storeName={store.fantasia}
+                        storeSlug={slug}
+                        taxaEntregaLoja={store.taxaEntrega}
+                        entregaGratisAcima={store.entregaGratisAcima}
+                        storeWhatsapp={store.whatsapp}
+                    />
+                </div>
+            </main>
+            <StoreFooter store={store} slug={slug} />
+        </>
     );
 }

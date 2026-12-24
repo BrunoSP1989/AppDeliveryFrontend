@@ -33,6 +33,7 @@ export default function Cart({
     storeId,
     isStoreOpen,
     storeName,
+    storeSlug,
     taxaEntregaLoja = 0,
     entregaGratisAcima = null,
     storeWhatsapp
@@ -550,6 +551,19 @@ export default function Cart({
                                         </button>
                                     </>
                                 ) : (
+                                    <>
+                                    {/* Abre em outra aba para não perder o carrinho */}
+                                    <p className="text-center text-xs leading-relaxed text-stone-500">
+                                        Seus dados serão usados por {storeName} para atender e entregar este pedido.{' '}
+                                        <a
+                                            href={`/${storeSlug}/privacidade`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="font-semibold text-marca underline"
+                                        >
+                                            Política de privacidade
+                                        </a>
+                                    </p>
                                     <div className="flex gap-2">
                                         <button
                                             type="button"
@@ -567,6 +581,7 @@ export default function Cart({
                                             {loading ? 'Enviando...' : 'Confirmar Pedido'}
                                         </button>
                                     </div>
+                                    </>
                                 )}
                             </div>
                         )}

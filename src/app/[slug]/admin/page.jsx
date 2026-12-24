@@ -11,7 +11,7 @@ import AdminSidebar from "../../../components/AdminSidebar";
 import PaymentMethodsReport from "../../../components/PaymentMethodsReport";
 import StoreMessageForm from "../../../components/StoreMessageForm";
 import api from "../../../lib/api";
-import { lerValor, precoParaCampo } from "../../../lib/formato";
+import { formatarWhatsapp, lerValor, precoParaCampo } from "../../../lib/formato";
 import { reduzirImagem } from "../../../lib/imagem";
 import { ehLojaLogada } from "../../../lib/loja";
 import { useAuth } from '../../context/AuthContext';
@@ -22,14 +22,6 @@ function avisarNovoPedido(quantidade) {
         quantidade === 1 ? "Novo pedido recebido!" : `${quantidade} novos pedidos recebidos!`,
         { autoClose: 8000 }
     );
-}
-
-// Mostra "5511999999999" como "(11) 99999-9999" no formulário
-function formatarWhatsapp(digitos) {
-    const d = String(digitos || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
-    if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-    if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-    return d;
 }
 
 // Valores iniciais do formulário de entrega a partir dos dados da loja
@@ -827,7 +819,7 @@ export default function AdminStorePage() {
                             <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
                                 <h2 className="text-lg font-bold text-stone-800">Entrega e contato</h2>
                                 <p className="mt-1 text-sm text-stone-500">
-                                    A taxa é somada ao total de cada pedido. O WhatsApp aparece para o cliente depois que ele finaliza o pedido.
+                                    A taxa é somada ao total de cada pedido. O WhatsApp aparece no rodapé da vitrine, na política de privacidade e depois que o cliente finaliza o pedido.
                                 </p>
 
                                 <form onSubmit={handleSaveDelivery} className="mt-5 max-w-md space-y-4">

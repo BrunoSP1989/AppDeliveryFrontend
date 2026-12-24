@@ -1,3 +1,5 @@
+import { EMAIL_SUPORTE } from "../lib/contato";
+
 export const metadata = {
   title: "Delivery App | Sua loja de delivery online para qualquer segmento",
   description:
@@ -9,7 +11,7 @@ const CONTACT_URL = "#contato";
 const CONTACT_PHONE = "(21) 99937-3558";
 const CONTACT_WHATSAPP_URL =
   "https://wa.me/5521999373558?text=" + encodeURIComponent("Olá! Quero saber mais sobre o Delivery App para a minha loja.");
-const CONTACT_EMAIL = "suporte@bedsistemas.com.br";
+const CONTACT_EMAIL = EMAIL_SUPORTE;
 
 const SEGMENTS = [
   {
