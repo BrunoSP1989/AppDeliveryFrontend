@@ -15,14 +15,12 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  /* const login = async (email, password) => {
-     const { data } = await api.post('/login', { email, password });
-     setUser(data.store);
-   };*/
+  // Devolve a loja que entrou: pode não ser a da URL
   const login = async (email, password) => {
     await api.post('/login', { email, password });
     const { data } = await api.get('/me');
     setUser(data.store);
+    return data.store;
   };
 
   const logout = async () => {

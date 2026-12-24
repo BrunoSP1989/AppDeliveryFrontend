@@ -13,6 +13,7 @@ import StoreMessageForm from "../../../components/StoreMessageForm";
 import api from "../../../lib/api";
 import { precoParaCampo } from "../../../lib/formato";
 import { reduzirImagem } from "../../../lib/imagem";
+import { ehLojaLogada } from "../../../lib/loja";
 import { useAuth } from '../../context/AuthContext';
 
 // Aviso de pedido novo
@@ -96,16 +97,8 @@ export default function AdminStorePage() {
     // Proteção de rota
     useEffect(() => {
         if (loading) return;
-        if (!user) {
-            router.replace(`/${slug}/admin/login`);
-            return;
-        }
-        const userSlug = user.slug ? String(user.slug).trim().toLowerCase() : '';
-        const currentSlug = slug ? String(slug).trim().toLowerCase() : '';
-
-        if (userSlug && currentSlug && userSlug !== currentSlug) {
-            router.replace(`/`);
-        }
+        // Sem login, ou logado em outra loja: a tela de login explica e deixa trocar
+        if (!ehLojaLogada(user, slug)) router.replace(`/${slug}/admin/login`);
     }, [loading, user, router, slug]);
 
     // 1º useEffect: Fetch Store Data
@@ -668,7 +661,8 @@ export default function AdminStorePage() {
 
     const isStoreActive = Boolean(store?.active);
 
-    if (loadingStore || loading) {
+    // Não mostra o painel enquanto redireciona quem é de outra loja
+    if (loadingStore || loading || !ehLojaLogada(user, slug)) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-fundo">
                 <div className="h-8 w-8 animate-spin rounded-full border-4 border-stone-500 border-t-transparent" />

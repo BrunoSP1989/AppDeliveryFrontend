@@ -3,15 +3,18 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '../app/context/AuthContext';// Ajuste o caminho se necessário
 import { formatarCnpj } from '../lib/cnpj';
+import { ehLojaLogada } from '../lib/loja';
 
 export default function StoreHeader({ store }) {
     const { user } = useAuth();
     const router = useRouter();
     const params = useParams();
     const slug = params?.slug || store?.slug || '';
+    // Quem está logado em outra loja vê "Área do lojista", como um visitante
+    const logadoNestaLoja = ehLojaLogada(user, slug);
 
     const handleClick = () => {
-        if (user) {
+        if (logadoNestaLoja) {
             router.push(`/${slug}/admin`);
         } else {
             router.push(`/${slug}/admin/login`);
@@ -85,12 +88,12 @@ export default function StoreHeader({ store }) {
                     <button
                         type="button"
                         onClick={handleClick}
-                        className={`group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${user
+                        className={`group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${logadoNestaLoja
                             ? 'bg-stone-900 text-white hover:bg-stone-800 focus-visible:outline-stone-900'
                             : 'bg-white text-stone-700 ring-1 ring-inset ring-stone-300 hover:bg-stone-50 hover:text-stone-900 focus-visible:outline-marca'
                             }`}
                     >
-                        {user ? (
+                        {logadoNestaLoja ? (
                             <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                             </svg>
@@ -99,7 +102,7 @@ export default function StoreHeader({ store }) {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                             </svg>
                         )}
-                        {user ? 'Painel admin' : 'Área do lojista'}
+                        {logadoNestaLoja ? 'Painel admin' : 'Área do lojista'}
                         <svg className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                         </svg>
