@@ -9,6 +9,7 @@ import GridOrders from "../../../components/GridOrders";
 import GridMotoboys from "../../../components/GridMotoboys";
 import AdminSidebar from "../../../components/AdminSidebar";
 import PaymentMethodsReport from "../../../components/PaymentMethodsReport";
+import StoreMessageForm from "../../../components/StoreMessageForm";
 import api from "../../../lib/api";
 import { precoParaCampo } from "../../../lib/formato";
 import { useAuth } from '../../context/AuthContext';
@@ -853,6 +854,13 @@ export default function AdminStorePage() {
                                     </button>
                                 </form>
                             </section>
+
+                            {/* Mensagem na vitrine. A key recria o formulário quando a loja termina de carregar */}
+                            <StoreMessageForm
+                                key={store?.id}
+                                mensagemAtual={store?.mensagem || ""}
+                                onSaved={(mensagem) => setStore((prev) => ({ ...prev, mensagem }))}
+                            />
 
                             {/* Logo da loja */}
                             <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">

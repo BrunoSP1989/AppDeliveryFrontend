@@ -5,6 +5,7 @@ import api from "../../lib/api";
 import { toast } from "react-toastify";
 
 import StoreHeader from "../../components/StoreHeader";
+import StoreMessage from "../../components/StoreMessage";
 import GridProducts from "../../components/GridProducts";
 import Cart from "../../components/Cart";
 
@@ -193,6 +194,7 @@ export default function StorePage() {
         <main className="relative min-h-screen bg-fundo px-4 py-8 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-7xl space-y-6">
                 <StoreHeader store={store} />
+                <StoreMessage mensagem={store.mensagem} />
 
                 <GridProducts
                     products={products}
