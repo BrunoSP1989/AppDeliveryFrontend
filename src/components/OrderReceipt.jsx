@@ -1,3 +1,5 @@
+import { formatarCnpj } from "../lib/cnpj";
+
 const money = (v) =>
   typeof v === "number"
     ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
@@ -200,7 +202,7 @@ export default function OrderReceipt({ order, motoboys = [], store = {} }) {
       <div className="store-name">{s.fantasia || "Loja"}</div>
       <div className="store-info">
         {s.razaoSocial && <div>{s.razaoSocial}</div>}
-        {s.cnpj && <div>CNPJ: {s.cnpj}</div>}
+        {s.cnpj && <div>CNPJ: {formatarCnpj(s.cnpj)}</div>}
         {s.address && <div>{s.address}</div>}
         {s.telefone && <div>Tel: {s.telefone}</div>}
       </div>

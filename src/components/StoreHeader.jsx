@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '../app/context/AuthContext';// Ajuste o caminho se necessário
+import { formatarCnpj } from '../lib/cnpj';
 
 export default function StoreHeader({ store }) {
     const { user } = useAuth();
@@ -74,9 +75,7 @@ export default function StoreHeader({ store }) {
                             <p className="text-xs text-slate-500">
                                 CNPJ{' '}
                                 <span className="font-mono tabular-nums text-slate-600">
-                                    {store?.cnpj
-                                        ? String(store.cnpj).replace(/\D/g, '').replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')
-                                        : 'Não informado'}
+                                    {store?.cnpj ? formatarCnpj(store.cnpj) : 'Não informado'}
                                 </span>
                             </p>
                         </div>
